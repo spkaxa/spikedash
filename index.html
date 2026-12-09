@@ -860,9 +860,10 @@ if(!editor.id){await $('#eSave').onclick();if(!editor.id)return}
 const verified=confirm('Ты прошёл этот уровень?\nОК = verified');
 const rec={id:editor.id,name:editor.name,desc:editor.desc,objs:normObjs(editor.objs),len:safeLen(editor.objs),created:editor.created||Date.now(),published:Date.now(),author:FB.uid,aid:FB.profile.aid,authorNick:FB.profile.nick,verified:verified,copiedFrom:editor.copiedFrom||null,meta:editor.meta,plays:0,clears:0};
 try{await FB.set('levels/'+editor.id,rec);
- const mi=MYLEVELS.findIndex(x=>x.id===editor.id);
- if(mi>=0){MYLEVELS[mi].publishedOnline=true;await saveLevels()}
- ACH.publisher=true;checkAch();toast('🌐 Опубликовано!');show('online')}catch(e){toast('Ошибка')}};
+const mi=MYLEVELS.findIndex(x=>x.id===editor.id);
+if(mi>=0){MYLEVELS[mi].publishedOnline=true;await saveLevels()}
+ACH.publisher=true;checkAch();toast('🌐 Опубликовано!');show('online')}catch(e){toast('Ошибка')}};
+/* АДМИН: сделать уровень официальным */
 
 /* ===== официальные (только владелец) ===== */
 async function publishOfficial(){
@@ -894,6 +895,7 @@ if(alsoOnline&&FB.online){
   if(mi>=0){MYLEVELS[mi].publishedOnline=true;await saveLevels()}}catch(e){}}
 checkAch();toast('👑 В официальных'+(alsoOnline?' + 🌐 онлайн':''));
 editor.on=false;$('#editorUI').style.display='none';show('play')}
+  function renderEditorHome(){const box=$('#ehList');box.innerHTML='';
 $('#eOfficial').onclick=publishOfficial;
 checkAch();toast('👑 В официальных'+(alsoOnline?' + 🌐 онлайн':''));
 editor.on=false;$('#editorUI').style.display='none';show('play')
