@@ -1,5 +1,5 @@
 import re
-src = open('index (3).html', encoding='utf-8').read()
+src = open('index.html', encoding='utf-8').read()
 js = re.search(r'<script type="module">(.*?)</script>', src, re.S).group(1)
 jl = js.split('\n')
 
