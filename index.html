@@ -859,9 +859,12 @@ if(!editor.objs.length)return toast('Пустой уровень');
 if(!editor.id){await $('#eSave').onclick();if(!editor.id)return}
 const verified=confirm('Ты прошёл этот уровень?\nОК = verified');
 const rec={id:editor.id,name:editor.name,desc:editor.desc,objs:normObjs(editor.objs),len:safeLen(editor.objs),created:editor.created||Date.now(),published:Date.now(),author:FB.uid,aid:FB.profile.aid,authorNick:FB.profile.nick,verified:verified,copiedFrom:editor.copiedFrom||null,meta:editor.meta,plays:0,clears:0};
-try{await FB.set('levels/'+editor.id,rec);ACH.publisher=true;checkAch();toast('🌐 Опубликовано!');show('online')}catch(e){toast('Ошибка')}};
+try{await FB.set('levels/'+editor.id,rec);const mi=MYLEVELS.findIndex(x=>x.id===editor.id);if(mi>=0){MYLEVELS[mi].publishedOnline=true;await saveLevels()}ACH.publisher=true;
 /* АДМИН: сделать уровень официальным */
 $('#eOfficial').onclick=async()=>{
+if(!FB.uid||FB.uid!==OWNER_UID)return toast('Только владелец');
+if(!editor.objs.length)return toast('Пустой уровень');
+async function publishOfficial(){
 if(!FB.uid||FB.uid!==OWNER_UID)return toast('Только владелец');
 if(!editor.objs.length)return toast('Пустой уровень');
 if(!editor.id){await $('#eSave').onclick();if(!editor.id)return}
@@ -870,17 +873,27 @@ if(diff===null)return;
 const stars=parseInt(prompt('Звёзды:','3'))||0;
 const orbs=parseInt(prompt('Орбы:','300'))||0;
 const sap=parseInt(prompt('Сапфиры:','25'))||0;
+const alsoOnline=confirm('Дополнительно выложить в ОНЛАЙН?\n\nОК = и официальные, и онлайн\nОтмена = ТОЛЬКО официальные');
 const key='off_'+editor.id;
 const rec={key:key,id:editor.id,name:editor.name,objs:normObjs(editor.objs),len:safeLen(editor.objs),
  diff:DIFFS.find(d=>d[0]===diff)?diff:'hard',stars:stars,orbs:orbs,sap:sap,icon:0,colors:[],
  song:diff.indexOf('demon')>=0?'hell':diff==='easy'?'easy':diff==='normal'?'normal':'hard',
- official:true,custom:true,bgIdx:editor.meta.bgIdx||0,groundIdx:editor.meta.groundIdx||0,color:editor.meta.color||1,author:FB.uid,created:Date.now()};
+ official:true,custom:true,bgIdx:editor.meta.bgIdx||0,groundIdx:editor.meta.groundIdx||0,
+ color:editor.meta.color||1,author:FB.uid,created:Date.now()};
 const i=CUSTOM_OFFICIAL.findIndex(l=>l.key===key);
 if(i>=0)CUSTOM_OFFICIAL[i]=rec;else CUSTOM_OFFICIAL.push(rec);
 await saveOfficial();
 if(FB.online){try{await FB.set('officialLevels/'+editor.id,rec)}catch(e){}}
-checkAch();toast('👑 Добавлен в официальные!');editor.on=false;$('#editorUI').style.display='none';show('play')};
-function renderEditorHome(){const box=$('#ehList');box.innerHTML='';
+if(alsoOnline&&FB.online){
+ const on={id:editor.id,name:editor.name,desc:editor.desc,objs:rec.objs,len:rec.len,published:Date.now(),
+  author:FB.uid,aid:FB.profile.aid,authorNick:FB.profile.nick,verified:true,meta:editor.meta,plays:0,clears:0,
+  rating:{difficulty:rec.diff,stars:stars,orbs:orbs,sap:sap},officialBadge:true};
+ try{await FB.set('levels/'+editor.id,on);
+  const mi=MYLEVELS.findIndex(x=>x.id===editor.id);
+  if(mi>=0){MYLEVELS[mi].publishedOnline=true;await saveLevels()}}catch(e){}}
+checkAch();toast('👑 В официальных'+(alsoOnline?' + 🌐 онлайн':''));
+editor.on=false;$('#editorUI').style.display='none';show('play')}
+$('#eOfficial').onclick=publishOfficial;
 if(!MYLEVELS.length){box.innerHTML='<div class="small">Пока нет уровней. Нажми «Новый уровень» или «Найти старые».</div>';return}
 MYLEVELS.slice().sort((a,b)=>(b.updated||0)-(a.updated||0)).forEach(l=>{const c=ce('div','card lv');
 const isOff=CUSTOM_OFFICIAL.some(o=>o.id===l.id);
