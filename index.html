@@ -896,7 +896,7 @@ checkAch();toast('👑 В официальных'+(alsoOnline?' + 🌐 онла�
 editor.on=false;$('#editorUI').style.display='none';show('play')}
 $('#eOfficial').onclick=publishOfficial;
 checkAch();toast('👑 В официальных'+(alsoOnline?' + 🌐 онлайн':''));
-editor.on=false;$('#editorUI').style.display='none';show('play')}
+editor.on=false;$('#editorUI').style.display='none';show('play')
 $('#eOfficial').onclick=publishOfficial;
 if(!MYLEVELS.length){box.innerHTML='<div class="small">Пока нет уровней. Нажми «Новый уровень» или «Найти старые».</div>';return}
 MYLEVELS.slice().sort((a,b)=>(b.updated||0)-(a.updated||0)).forEach(l=>{const c=ce('div','card lv');
