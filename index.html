@@ -8,9 +8,10 @@
 html,body{height:100%;overflow:hidden;font-family:'Segoe UI',system-ui,sans-serif;color:#fff;user-select:none}
 body{background:linear-gradient(180deg,var(--bg1),var(--bg2))}
 /* static 2D background stripes */
-#bg{position:fixed;inset:0;z-index:0;background:repeating-linear-gradient(90deg,#170f30 0 60px,#1c1440 60px 120px)}
-#bg::after{content:"";position:absolute;left:0;right:0;bottom:0;height:120px;background:linear-gradient(180deg,transparent,rgba(0,0,0,.35))}
-.screen{position:fixed;inset:0;z-index:2;display:none;flex-direction:column;align-items:center;justify-content:flex-start;padding:24px;overflow-y:auto}
+#bg{position:fixed;inset:0;z-index:0;overflow:hidden;background:linear-gradient(135deg,var(--bg1),var(--bg2) 55%,#0d2b4e)}
+#bg i{position:absolute;border:2px solid rgba(255,255,255,.06);border-radius:8px;animation:float linear infinite}
+@keyframes float{from{transform:translateY(110vh) rotate(0)}to{transform:translateY(-20vh) rotate(360deg)}}
+.screen{position:fixed;inset:0;z-index:2;display:none;flex-direction:column;align-items:center;justify-content:center;padding:24px;overflow-y:auto}
 .screen.on{display:flex;animation:pop .3s cubic-bezier(.2,1.4,.4,1)}
 @keyframes pop{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:none}}
 h1.logo{font-size:clamp(34px,7vw,64px);font-weight:900;letter-spacing:3px;margin-top:10px;background:linear-gradient(90deg,var(--acc),var(--acc2),var(--gold));-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 18px rgba(0,229,255,.4))}
@@ -199,8 +200,8 @@ let toastT;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add
 function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));const s=$('#s-'+id);if(s)s.classList.add('on');
  if(id==='play')renderLevels();if(id==='icons')renderIcons();if(id==='account')renderAccount();if(id==='editorhome')renderEditorHome();if(id==='chat')startChat();if(id==='online')renderOnline();if(id==='tops')renderTop()}
 document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{sfx('click');show(b.dataset.go)});
-document.querySelectorAll('[data-lock]').forEach(b=>b.onclick=()=>toast('🔒 В будущем'));
-
+/* старое меню beta 1: падающие кубики на фоне */
+(function(){const bg=$('#bg');for(let i=0;i<16;i++){const s=ce('i');const z=20+Math.random()*70;s.style.cssText=`width:${z}px;height:${z}px;left:${Math.random()*100}%;animation-duration:${14+Math.random()*22}s;animation-delay:-${Math.random()*20}s`;bg.appendChild(s)}})();
 /* ---------- storage ---------- */
 const DEF={fps:60,showFps:0,mus:70,sfx:80,url:'',autoCp:1,shake:1,icon:1,color:1,shipIcon:1,unlockedIcons:[1,2],unlockedColors:[1,2,3,4,5],unlockedShip:[1]};
 let S=Object.assign({},DEF,JSON.parse(localStorage.getItem('sd_set_v2')||'{}'));
@@ -307,7 +308,7 @@ const HP=[['sp',3],['saw2'],['chain'],['blue'],['grav'],['pad'],['sp',2],['orbY'
 function buildSeq(seq,target){const objs=[];let x=0;for(const it of seq){let po,pl;if(it[0]==='ship'){[po,pl]=PAT.ship(it[1],it[2],it[3])}else{[po,pl]=PAT[it[0]](...it.slice(1))}for(const o of po)objs.push(Object.assign({},o,{x:o.x+x}));x+=pl}return{objs,len:Math.max(x,target)}}
 const END=['deco',['sp',2],'flat',['saw'],['orbY'],'flat'];
 const L1=fillTo([['flat',6],['sp',1],['stairs',1],['sp',2],['saw'],['orbY'],['stairs',2],['pad'],['sp',1],['saw'],['pyramid'],['sp',2],['deco'],['stairs',1],['orbY'],['flat',3],['saw'],['sp',2],['stairs',2],['orbP']],430,EP).concat([['ship',300,'easy',false]],END,[['flat',2],['sp',1],['stairs',1],['flat',4]]);
-const L2=fillTo([['flat',6],['sp',2],['saw'],['orbP'],['blue'],['stairs',2],['sp',2],['saw2'],['pad'],['sp',1],['orbY'],['saw'],['grav'],['deco'],['sp',2],['pyramid'],['saw2'],['orbP'],['speed1']],370,NP).concat([['ship',320,'normal',false]],fillTo([['flat',3],['sp',2'],].map(x=>x),0,NP),END,[['flat',3],['sp',2],['blue'],['orbY'],['saw'],['pad'],['sp',2],['stairs',2],['saw2'],['orbP'],['sp',1],['flat',3]]);
+const L2=fillTo([['flat',6],['sp',2],['saw'],['orbP'],['blue'],['stairs',2],['sp',2],['saw2'],['pad'],['sp',1],['orbY'],['saw'],['grav'],['deco'],['sp',2],['pyramid'],['saw2'],['orbP'],['speed1']],370,NP).concat([['ship',320,'normal',false]],END,[['flat',3],['sp',2],['blue'],['orbY'],['saw'],['pad'],['sp',2],['stairs',2],['saw2'],['orbP'],['sp',1],['flat',3]]);
 const L3=fillTo([['flat',6],['sp',3],['saw2'],['chain'],['blue'],['grav'],['pad'],['sp',3],['orbY'],['saw'],['deco'],['speed2'],['pyramid']],300,HP).concat([['ship',280,'hard',false]],fillTo([['flat',3],['chain'],['sp',3],['blue'],['saw2'],['grav'],['sp',2],['orbP'],['pad'],['sp',3]],300,HP),[['ship',360,'hard',true]],END,[['flat',6]]);
 const LEVELS=[
  Object.assign(buildSeq(L1,800),{key:'stereo_spikes',name:'Stereo Spikes',diff:'easy',stars:1,orbs:100,sap:10,icon:3,colors:[],song:'easy',official:true}),
@@ -381,7 +382,7 @@ function loop(now){if(!game)return;const dt=Math.min(.05,(now-last)/1000);last=n
 function update(dt){const sim=game.sim;sim.step(held());
  for(const ev of sim.events){if(ev==='jump')sfx('jump');else if(ev==='orb')sfx('orb');else if(ev==='pad')sfx('pad');else if(ev==='portal')sfx('portal');else if(ev==='win'){sfx('win');win()}}
  sim.events.length=0;
- if(sim.dead&&!game.dead){game.dead=true;game.deadT=0;game.att++;STATS.att++;P[simKey()]={...(P[simKey()]||{}),att:game.att,best:Math.max(P[simKey()]?.best||0,pct()),best:Math.max(P[simKey()]?.best||0,pct())};saveProg();if(S.shake)game.shake=.4;sfx('die')}
+ if(sim.dead&&!game.dead){game.dead=true;game.deadT=0;game.att++;STATS.att++;const k=simKey();const prev=P[k]||{};P[k]=Object.assign({},prev,{att:game.att,best:Math.max(prev.best||0,pct())});saveProg();if(S.shake)game.shake=.4;sfx('die')}
  if(game.dead){game.deadT+=dt;if(game.deadT>.5)respawn()}
  if(game.shake>0)game.shake=Math.max(0,game.shake-dt*2);
  $('#hudPct').textContent=pct()+'%';$('#hudBar').style.width=pct()+'%';
@@ -688,7 +689,7 @@ function renderAccount(){const box=$('#accPanel');
  drawIcon($('#myIcon').getContext('2d'),S.icon,COLORS[S.color-1],40);drawShip($('#myShip').getContext('2d'),S.shipIcon,COLORS[S.color-1],40);
  $('#renameBtn').onclick=renameNick;$('#logoutBtn').onclick=logout;
  $('#descSave').onclick=async()=>{await FB.upd('users/'+FB.uid,{desc:$('#descInp').value});FB.profile.desc=$('#descInp').value;toast('Сохранено')};
- $('#postBtn').onclick=async()=>{const t=$('#postInp').value.trim();if(!t)return;const ref=await FB.push('users/'+FB.uid+'/posts',{text:t.slice(0,200),ts:Date.now(),likes:{}});$('#postInp').value='';loadPosts(ref.key)};
+ $('#postBtn').onclick=async()=>{const t=$('#postInp').value.trim();if(!t)return;await FB.push('users/'+FB.uid+'/posts',{text:t.slice(0,200),ts:Date.now(),likes:{}});$('#postInp').value='';loadPosts()};
  $('#friendAdd').onclick=()=>addFriend($('#friendId').value);
  $('#findBtn').onclick=()=>findPlayer($('#findQ').value);
  loadPosts();loadFriends()}
@@ -772,9 +773,8 @@ async function openLevelInfo(l){show('levelinfo');$('#liTitle').textContent=l.na
 async function recordPlay(l){try{await FB.upd('levels/'+l.id,{plays:(l.plays||0)+1});if(FB.uid)await FB.upd('levels/'+l.id+'/attempts/'+FB.uid,{n:(l.myAttempts||0)+1})}catch(e){}}
 // when finishing an online/user level, write leaderboard + clears
 const _origWin=win;win=function(){if(game&&!game.lv.official&&!game.fromEditor&&game.lv.key.startsWith('on_')){const id=game.lv.key.slice(3);
- if(FB.uid){FB.upd('leaderboards/'+id+'/'+FB.uid,{nick:FB.profile.nick,aid:FB.profile.aid,time:Date.now()}).catch(()=>{});FB.upd('levels/'+id,{clears:(undefined)}).catch(()=>{})}
- // increment clears safely via transaction-ish read/write
- FB.get('levels/'+id).then(cur=>{if(cur)FB.upd('levels/'+id,{clears:(cur.clears||0)+1,ptime:(cur.ptime||0)+Math.round(performance.now()-last)})}).catch(()=>{});
+ if(FB.uid){FB.upd('leaderboards/'+id+'/'+FB.uid,{nick:FB.profile.nick,aid:FB.profile.aid,time:Date.now()}).catch(()=>{})}
+ FB.get('levels/'+id).then(cur=>{if(cur)FB.upd('levels/'+id,{clears:(cur.clears||0)+1})}).catch(()=>{});
 }_origWin.apply(null,arguments)};
 
 /* ---------- tops ---------- */
