@@ -242,10 +242,6 @@ function startMusic(key){stopMusic();if(S.url){playCustom();return}
   const o=a.createOscillator(),g=a.createGain();o.type='square';o.frequency.value=f;o.connect(g);g.connect(musGain);g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.001,t+iv*.9);o.start(t);o.stop(t+iv);
   if(step%4===0){const b=a.createOscillator(),bg=a.createGain();b.type='triangle';b.frequency.value=base/2;b.connect(bg);bg.connect(musGain);bg.gain.setValueAtTime(.2,t);bg.gain.exponentialRampToValueAtTime(.001,t+iv*3);b.start(t);b.stop(t+iv*3)}step++},iv*1000)}catch(e){}}
 function stopMusic(){if(musicTimer){clearInterval(musicTimer);musicTimer=null}if(customAudio){customAudio.pause();customAudio=null}if(menuAudio){menuAudio.pause();menuAudio=null}if(yt&&ytReady)try{yt.pauseVideo()}catch(e){}}
-let menuTried=false;
-function playMenu(){if(menuTried||menuAudio)return;menuTried=true;
- const a=new Audio('menu-music.mp3');a.loop=true;a.volume=S.mus/100;
- a.play().then(()=>{menuAudio=a}).catch(()=>{menuAudio=null;startMusic('easy')})}
 function playCustom(){const u=S.url;if(!u)return;const m=u.match(/(?:youtu\.be\/|v=|embed\/|shorts\/)([\w-]{11})/);if(m){loadYT(m[1]);return}
  customAudio=new Audio(u);customAudio.loop=true;customAudio.volume=S.mus/100;customAudio.play().catch(()=>toast('Не удалось загрузить музыку'))}
 function loadYT(id){const go=()=>{if(yt){yt.loadVideoById(id);yt.setVolume(S.mus);return}yt=new YT.Player('ytplayer',{videoId:id,playerVars:{autoplay:1,loop:1,playlist:id,controls:0},events:{onReady:e=>{ytReady=true;e.target.setVolume(S.mus);e.target.playVideo()}}})};
