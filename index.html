@@ -859,11 +859,12 @@ if(!editor.objs.length)return toast('Пустой уровень');
 if(!editor.id){await $('#eSave').onclick();if(!editor.id)return}
 const verified=confirm('Ты прошёл этот уровень?\nОК = verified');
 const rec={id:editor.id,name:editor.name,desc:editor.desc,objs:normObjs(editor.objs),len:safeLen(editor.objs),created:editor.created||Date.now(),published:Date.now(),author:FB.uid,aid:FB.profile.aid,authorNick:FB.profile.nick,verified:verified,copiedFrom:editor.copiedFrom||null,meta:editor.meta,plays:0,clears:0};
-try{await FB.set('levels/'+editor.id,rec);const mi=MYLEVELS.findIndex(x=>x.id===editor.id);if(mi>=0){MYLEVELS[mi].publishedOnline=true;await saveLevels()}ACH.publisher=true;
-/* АДМИН: сделать уровень официальным */
-$('#eOfficial').onclick=async()=>{
-if(!FB.uid||FB.uid!==OWNER_UID)return toast('Только владелец');
-if(!editor.objs.length)return toast('Пустой уровень');
+try{await FB.set('levels/'+editor.id,rec);
+ const mi=MYLEVELS.findIndex(x=>x.id===editor.id);
+ if(mi>=0){MYLEVELS[mi].publishedOnline=true;await saveLevels()}
+ ACH.publisher=true;checkAch();toast('🌐 Опубликовано!');show('online')}catch(e){toast('Ошибка')}};
+
+/* ===== официальные (только владелец) ===== */
 async function publishOfficial(){
 if(!FB.uid||FB.uid!==OWNER_UID)return toast('Только владелец');
 if(!editor.objs.length)return toast('Пустой уровень');
@@ -891,6 +892,9 @@ if(alsoOnline&&FB.online){
  try{await FB.set('levels/'+editor.id,on);
   const mi=MYLEVELS.findIndex(x=>x.id===editor.id);
   if(mi>=0){MYLEVELS[mi].publishedOnline=true;await saveLevels()}}catch(e){}}
+checkAch();toast('👑 В официальных'+(alsoOnline?' + 🌐 онлайн':''));
+editor.on=false;$('#editorUI').style.display='none';show('play')}
+$('#eOfficial').onclick=publishOfficial;
 checkAch();toast('👑 В официальных'+(alsoOnline?' + 🌐 онлайн':''));
 editor.on=false;$('#editorUI').style.display='none';show('play')}
 $('#eOfficial').onclick=publishOfficial;
@@ -1277,21 +1281,17 @@ document.querySelectorAll('[data-lock]').forEach(b=>b.onclick=()=>toast('В бу
 (function(){const bg=$('#bg');for(let i=0;i<16;i++){const s=ce('i');const z=20+Math.random()*70;
 s.style.cssText='width:'+z+'px;height:'+z+'px;left:'+(Math.random()*100)+'%;animation-duration:'+(14+Math.random()*22)+'s;animation-delay:-'+(Math.random()*20)+'s';bg.appendChild(s)}})();
 addEventListener('pointerdown',()=>{try{ac().resume()}catch(e){}if(!game)playMenu()});
-(async function boot(){resize();await loadAll();initSettings();initFB();show('main');checkAch();
-
-/* ===== ПАТЧ ===== */
 renderEditorHome = function(){
- const box=$('#ehList'); if(!box) return; box.innerHTML='';
- /* ...весь твой код патча... */
+ /* ...твой рабочий код списка уровней... */
 };
 
 (function(){
- const btn=$('#ePub'); if(!btn) return;
- const prev=btn.onclick;
+ var btn=$('#ePub'); if(!btn) return;
+ var prev=btn.onclick;
  btn.onclick=async function(){
-  if(typeof prev==='function') await prev.call(this);
+  if(typeof prev==='function'){await prev.call(this)}
   if(editor&&editor.id){
-   const mi=MYLEVELS.findIndex(x=>x.id===editor.id);
+   var mi=MYLEVELS.findIndex(function(x){return x.id===editor.id});
    if(mi>=0&&!MYLEVELS[mi].publishedOnline){MYLEVELS[mi].publishedOnline=true;await saveLevels()}
   }
  };
@@ -1299,8 +1299,7 @@ renderEditorHome = function(){
 
 (async function boot(){
  resize();await loadAll();initSettings();initFB();show('main');checkAch();
- console.log('%cSPIKE DASH beta 6%c SPiKes software • spk • тгк nasvseh','color:#00e5ff;font-weight:bold;font-size:16px','color:#ff2d95');
+ console.log('%cSPIKE DASH beta 6%c SPiKes software • spk','color:#00e5ff;font-weight:bold;font-size:16px','color:#ff2d95');
 })();
-                      }
 </script>
 </body></html>
