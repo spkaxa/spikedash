@@ -1278,6 +1278,51 @@ document.querySelectorAll('[data-lock]').forEach(b=>b.onclick=()=>toast('В бу
 s.style.cssText='width:'+z+'px;height:'+z+'px;left:'+(Math.random()*100)+'%;animation-duration:'+(14+Math.random()*22)+'s;animation-delay:-'+(Math.random()*20)+'s';bg.appendChild(s)}})();
 addEventListener('pointerdown',()=>{try{ac().resume()}catch(e){}if(!game)playMenu()});
 (async function boot(){resize();await loadAll();initSettings();initFB();show('main');checkAch();
+                       /* ===== ПАТЧ: раздельные онлайн / официальные ===== */
+renderEditorHome = function(){
+ const box=$('#ehList'); if(!box) return; box.innerHTML='';
+ if(!MYLEVELS.length){box.innerHTML='<div class="small">Пока нет уровней. Нажми «Новый уровень» или «Найти старые».</div>';return}
+ MYLEVELS.slice().sort((a,b)=>(b.updated||0)-(a.updated||0)).forEach(l=>{
+  const isOff=CUSTOM_OFFICIAL.some(o=>o.id===l.id);
+  const c=ce('div','card');
+  c.innerHTML='<div class="row" style="justify-content:space-between"><div style="flex:1"><b>'+esc(l.name)+'</b>'+
+   (isOff?' <span class="pill cp">👑 официальный</span>':'')+
+   (l.publishedOnline?' <span class="pill" style="color:#00e5ff;border-color:#00e5ff">🌐 онлайн</span>':'')+
+   '<div class="small">'+esc(l.desc||'Без описания')+' • объектов: '+(l.objs||[]).length+'</div></div>'+
+   '<div class="row"><button class="btn sm bPlay">▶</button><button class="btn ghost sm bEdit">✎ Редактор</button>'+
+   (l.publishedOnline?'<button class="btn alt sm bUnOn">✕🌐</button>':'')+
+   (isOff&&FB.uid===OWNER_UID?'<button class="btn alt sm bUnOff">✕👑</button>':'')+
+   '<button class="btn alt sm bDel">🗑</button></div></div>';
+  c.querySelector('.bPlay').onclick=()=>{const objs=normObjs(l.objs);
+   startLevel(Object.assign({key:'_saved_'+l.id,name:l.name,diff:'normal',song:'normal',objs:objs,len:safeLen(objs),stars:0,orbs:0,sap:0,colors:[]},l.meta||{}),false,true)};
+  c.querySelector('.bEdit').onclick=()=>openEditor(l);
+  const uo=c.querySelector('.bUnOn');
+  if(uo)uo.onclick=async()=>{if(!confirm('Убрать «'+l.name+'» из ОНЛАЙНА?\nОфициальным останется.'))return;
+   try{if(FB.online)await FB.del('levels/'+l.id)}catch(e){}
+   l.publishedOnline=false;await saveLevels();renderEditorHome();toast('Убрано из онлайна')};
+  const uf=c.querySelector('.bUnOff');
+  if(uf)uf.onclick=async()=>{if(!confirm('Убрать «'+l.name+'» из ОФИЦИАЛЬНЫХ?\nВ онлайне останется.'))return;
+   CUSTOM_OFFICIAL=CUSTOM_OFFICIAL.filter(x=>x.id!==l.id);await saveOfficial();
+   if(FB.online){try{await FB.del('officialLevels/'+l.id)}catch(e){}}
+   renderEditorHome();toast('Убрано из официальных')};
+  c.querySelector('.bDel').onclick=async()=>{if(!confirm('Удалить полностью?'))return;
+   MYLEVELS=MYLEVELS.filter(x=>x.id!==l.id);await saveLevels();
+   CUSTOM_OFFICIAL=CUSTOM_OFFICIAL.filter(x=>x.id!==l.id);await saveOfficial();
+   if(FB.uid&&FB.online){try{await FB.del('users/'+FB.uid+'/levels/'+l.id);await FB.del('levels/'+l.id);await FB.del('officialLevels/'+l.id)}catch(e){}}
+   renderEditorHome()};
+  box.appendChild(c)})};
+
+(function(){
+ const btn=$('#ePub'); if(!btn) return;
+ const prev=btn.onclick;
+ btn.onclick=async function(){
+  if(typeof prev==='function') await prev.call(this);
+  if(editor&&editor.id){
+   const mi=MYLEVELS.findIndex(x=>x.id===editor.id);
+   if(mi>=0&&!MYLEVELS[mi].publishedOnline){MYLEVELS[mi].publishedOnline=true;await saveLevels()}
+  }
+ };
+})();
 console.log('%cSPIKE DASH beta 6%c SPiKes software • spk • тгк nasvseh','color:#00e5ff;font-weight:bold;font-size:16px','color:#ff2d95')})();
 </script>
 </body></html>
