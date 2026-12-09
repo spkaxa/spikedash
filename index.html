@@ -428,7 +428,6 @@ function render(){const w=gc.width,h=gc.height;const cell=Math.min(w/14,h/11);
  else{const img=getShip(S.shipIcon,col,Math.round(sz));const ang=Math.max(-.5,Math.min(.5,-p.vy*.02));gx.save();gx.translate(X(p.x)+sz*.5,Y(p.y+1)-sz*.5);gx.rotate(ang*p.grav);gx.drawImage(img,-sz*.5,-sz*.5,sz,sz);gx.restore()}
  if(game.practice&&game.cp){gx.strokeStyle='#3dff8e';gx.lineWidth=3;gx.beginPath();gx.moveTo(X(game.cp[0]),Y(0));gx.lineTo(X(game.cp[0]),Y(10));gx.stroke()}
  $('#hudFps').textContent=S.showFps?Math.round(1000/Math.max(1,performance.now()-last))+' fps':''}
-  }
 function drawObj(o,X,Y,cell,col){const t=o.t,x=X(o.x),y=Y(o.y),u=cell;
  if(t==='b'){gx.fillStyle='#2b2b4a';gx.fillRect(x,y-u,u,u);gx.strokeStyle='rgba(255,255,255,.6)';gx.lineWidth=1.5;gx.strokeRect(x+1,y-u+1,u-2,u-2)}
  else if(t==='sl'){gx.fillStyle='#2b2b4a';gx.beginPath();gx.moveTo(x,y);gx.lineTo(x+u,y);gx.lineTo(x+u,y-u);gx.closePath();gx.fill();gx.strokeStyle='#fff';gx.stroke()}
