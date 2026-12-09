@@ -2,7 +2,7 @@
 <html lang="ru"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
 <link rel="icon" href="data:,">
-<title>Spike Dash — beta 5</title>
+<title>Spike Dash — beta 6</title>
 <style>
 :root{--bg1:#1a1035;--bg2:#2d1b69;--acc:#00e5ff;--acc2:#ff2d95;--gold:#ffd23f;--ok:#3dff8e;--panel:rgba(20,12,48,.86);--line:rgba(255,255,255,.12)}
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -17,7 +17,6 @@ body{background:linear-gradient(135deg,var(--bg1),var(--bg2) 55%,#0d2b4e)}
 h1.logo{font-size:clamp(28px,7vw,56px);font-weight:900;letter-spacing:3px;margin-bottom:4px;background:linear-gradient(90deg,var(--acc),var(--acc2),var(--gold));-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 18px rgba(0,229,255,.4))}
 .sub{opacity:.8;margin:4px 0 10px;font-size:13px;text-align:center}
 .banner{max-width:620px;width:100%;background:linear-gradient(90deg,rgba(255,45,149,.18),rgba(0,229,255,.18));border:2px solid var(--line);border-radius:16px;padding:10px 14px;font-size:13px;font-weight:700;text-align:center;margin-bottom:12px}
-/* РОВНАЯ СЕТКА КНОПОК */
 .menu{display:grid;grid-template-columns:repeat(5,104px);gap:12px;justify-content:center}
 @media(max-width:620px){.menu{grid-template-columns:repeat(3,104px)}}
 .mbtn{width:104px;height:104px;border-radius:20px;border:2px solid var(--line);background:var(--panel);backdrop-filter:blur(8px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;cursor:pointer;transition:.2s;font-size:12px;font-weight:700;text-align:center}
@@ -61,9 +60,9 @@ label{font-size:12px;opacity:.85}
 .tool{display:flex;align-items:center;gap:6px;padding:5px 7px;border-radius:8px;cursor:pointer;font-size:11px;font-weight:700;border:2px solid transparent;margin-bottom:2px}
 .tool:hover{background:rgba(255,255,255,.08)}.tool.sel{border-color:var(--acc);background:rgba(0,229,255,.15)}
 .tool canvas{flex:none;border-radius:4px}
-#ebtns{position:absolute;right:8px;top:8px;display:grid;grid-template-columns:1fr;gap:5px;width:132px}
+#ebtns{position:absolute;right:8px;top:8px;display:grid;grid-template-columns:1fr;gap:5px;width:136px;max-height:calc(100vh - 20px);overflow-y:auto}
 #ebtns .btn{padding:7px 9px;font-size:12px;width:100%}
-#einfo{position:absolute;left:188px;bottom:9px;right:150px;font-size:11px;opacity:.85;background:var(--panel);padding:6px 10px;border-radius:9px}
+#einfo{position:absolute;left:188px;bottom:9px;right:154px;font-size:11px;opacity:.85;background:var(--panel);padding:6px 10px;border-radius:9px}
 .chatbox{height:300px;overflow-y:auto;display:flex;flex-direction:column;gap:6px;padding:9px;background:rgba(0,0,0,.25);border-radius:11px;margin:8px 0}
 .msg{background:rgba(255,255,255,.06);border-radius:9px;padding:7px 10px;font-size:12px}
 .msg .a{font-weight:800;color:var(--acc)}.msg.del{opacity:.5;font-style:italic}
@@ -92,7 +91,7 @@ table.lb td,table.lb th{padding:5px 7px;border-bottom:1px solid var(--line);text
 
 <section class="screen on" id="s-main">
   <h1 class="logo">SPIKE DASH</h1>
-  <div class="sub">SPiKes software • spk • beta 5 • тгк nasvseh</div>
+  <div class="sub">SPiKes software • spk • beta 6 • тгк nasvseh</div>
   <div class="banner">🔥 Создавай уровни прям щас! Игра только появилась — шанс на оценку твоего уровня почти 100%!</div>
   <div class="menu">
     <div class="mbtn" data-go="play"><b>▶️</b>Играть</div>
@@ -149,7 +148,7 @@ table.lb td,table.lb th{padding:5px 7px;border-bottom:1px solid var(--line);text
   <h1 class="logo" style="font-size:30px">РЕДАКТОР</h1>
   <div class="panel" style="margin-bottom:10px"><div class="row">
     <button class="btn" id="newCube">➕ Новый уровень</button>
-    <button class="btn ghost sm" id="importOld">📥 Найти старые уровни</button>
+    <button class="btn ghost sm" id="importOld">📥 Найти старые</button>
     <button class="btn lock" disabled>🧱 Платформер 🔒</button>
   </div></div><div class="panel" id="ehList"></div></section>
 <section class="screen" id="s-chat"><button class="btn ghost back" data-go="main">← Назад</button>
@@ -171,6 +170,7 @@ table.lb td,table.lb th{padding:5px 7px;border-bottom:1px solid var(--line);text
     <button class="btn" id="eTest">▶ Тест</button>
     <button class="btn gold" id="eSave">💾 Сохранить</button>
     <button class="btn ok" id="ePub">🌐 Опубликовать</button>
+    <button class="btn alt" id="eOfficial" style="display:none">👑 В официальные</button>
     <button class="btn ghost" id="eLayer">🗂 Слой 1</button>
     <button class="btn ghost" id="eTid">🔗 TP id: 0</button>
     <button class="btn ghost" id="eSel">▭ Выделить</button>
@@ -198,7 +198,7 @@ table.lb td,table.lb th{padding:5px 7px;border-bottom:1px solid var(--line);text
 <div id="toast"></div>
 
 <script type="module">
-/* ===== SPIKE DASH beta 5 — SPiKes software / spk ===== */
+/* ===== SPIKE DASH beta 6 — SPiKes software / spk ===== */
 const OWNER_UID="PASTE_YOUR_UID";
 const DEFAULT_MUSIC="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3";
 const FB_CONFIG={apiKey:"AIzaSyDTZ2jNMqu1L5vBauMbKB5J6zijaRY-ZzU",authDomain:"sspikedash.firebaseapp.com",projectId:"sspikedash",storageBucket:"sspikedash.firebasestorage.app",messagingSenderId:"242096030070",appId:"1:242096030070:web:7f84a51d0c255e790a3a57",databaseURL:"https://sspikedash-default-rtdb.asia-southeast1.firebasedatabase.app"};
@@ -208,12 +208,12 @@ const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;',
 let toastT=0;
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),2600)}
 
-/* ---------- STORAGE + МИГРАЦИЯ ---------- */
-const KEY='sd5';
-const OLD_LS=['sd_levels','sd_levels_v2','sd2_levels','sd3_levels','sd4_levels'];
-const OLD_DB=['spikedash','spikedash2','spikedash3','spikedash4'];
+/* ---------- storage + миграция ---------- */
+const KEY='sd6';
+const OLD_LS=['sd_levels','sd_levels_v2','sd2_levels','sd3_levels','sd4_levels','sd5_levels'];
+const OLD_DB=['spikedash','spikedash2','spikedash3','spikedash4','spikedash5'];
 let idb=null,memCache={};
-function openIDB(){return new Promise(res=>{try{const rq=indexedDB.open('spikedash5',1);
+function openIDB(){return new Promise(res=>{try{const rq=indexedDB.open('spikedash6',1);
 rq.onupgradeneeded=()=>{const db=rq.result;if(!db.objectStoreNames.contains('kv'))db.createObjectStore('kv')};
 rq.onsuccess=()=>{idb=rq.result;res(true)};rq.onerror=()=>res(false);rq.onblocked=()=>res(false)}catch(e){res(false)}})}
 function idbGet(k){return new Promise(res=>{if(!idb)return res(null);try{const rq=idb.transaction('kv').objectStore('kv').get(k);rq.onsuccess=()=>res(rq.result===undefined?null:rq.result);rq.onerror=()=>res(null)}catch(e){res(null)}})}
@@ -240,20 +240,21 @@ for(const dn of OLD_DB){const v=await readOldDB(dn);
  if(Array.isArray(v))v.forEach(l=>{if(l&&l.id&&!seen[l.id]){seen[l.id]=1;found.push(l)}})}
 return found}
 const DEF={fps:60,showFps:0,mus:70,sfx:80,url:'',shake:1,hb:0,icon:1,color:1,shipIcon:1,uIcons:[1,2],uColors:[1,2,3,4,5],uShip:[1]};
-let S=Object.assign({},DEF),P={},STATS={orbs:0,stars:0,sap:0,cp:0,completed:0,demons:0,att:0,jumps:0},MYLEVELS=[],LOCAL_CHAT=[],ACH={},STORY={stage:0,done:false};
+let S=Object.assign({},DEF),P={},STATS={orbs:0,stars:0,sap:0,cp:0,completed:0,demons:0,att:0,jumps:0},MYLEVELS=[],LOCAL_CHAT=[],ACH={},STORY={stage:0,done:false},CUSTOM_OFFICIAL=[];
 function saveSet(){idbSet('set',S)}
 function saveProg(){idbSet('prog',P);idbSet('stats',STATS);idbSet('ach',ACH);idbSet('story',STORY)}
 function saveLevels(){return idbSet('levels',MYLEVELS)}
+function saveOfficial(){return idbSet('official',CUSTOM_OFFICIAL)}
 function saveChat(){idbSet('chat',LOCAL_CHAT)}
 async function loadAll(){await openIDB();
 S=Object.assign({},DEF,await loadKey('set',{}));
 P=await loadKey('prog',{});STATS=Object.assign({orbs:0,stars:0,sap:0,cp:0,completed:0,demons:0,att:0,jumps:0},await loadKey('stats',{}));
-MYLEVELS=await loadKey('levels',[]);LOCAL_CHAT=await loadKey('chat',[]);ACH=await loadKey('ach',{});STORY=Object.assign({stage:0,done:false},await loadKey('story',{}));
+MYLEVELS=await loadKey('levels',[]);LOCAL_CHAT=await loadKey('chat',[]);ACH=await loadKey('ach',{});
+STORY=Object.assign({stage:0,done:false},await loadKey('story',{}));CUSTOM_OFFICIAL=await loadKey('official',[]);
 if(!Array.isArray(MYLEVELS))MYLEVELS=[];
-const before=MYLEVELS.length;
-MYLEVELS=await migrateLevels(MYLEVELS);
-if(MYLEVELS.length>before){await saveLevels();setTimeout(()=>toast('📥 Восстановлено уровней: '+(MYLEVELS.length-before)),700)}
-if(!Array.isArray(LOCAL_CHAT))LOCAL_CHAT=[];
+const before=MYLEVELS.length;MYLEVELS=await migrateLevels(MYLEVELS);
+if(MYLEVELS.length>before){await saveLevels();setTimeout(()=>toast('📥 Восстановлено: '+(MYLEVELS.length-before)),700)}
+if(!Array.isArray(LOCAL_CHAT))LOCAL_CHAT=[];if(!Array.isArray(CUSTOM_OFFICIAL))CUSTOM_OFFICIAL=[];
 if(!Array.isArray(S.uIcons))S.uIcons=[1,2];if(!Array.isArray(S.uColors))S.uColors=[1,2,3,4,5];if(!Array.isArray(S.uShip))S.uShip=[1]}
 const COLORS=['#00e5ff','#3dff8e','#ffd23f','#ff8c1a','#ff2d95','#b44dff','#ff4d4d','#4d79ff','#ffffff','#1a1a2e'];
 const BG=[['#170f30','#1e1642'],['#0d2b4e','#123a63'],['#2b0d2e','#3a1240'],['#2a0a0a','#3d1010']];
@@ -301,7 +302,7 @@ const iconCache={},shipCache={};
 function getIcon(id,col,sz){const k=id+'|'+col+'|'+sz;if(!iconCache[k]){const c=document.createElement('canvas');c.width=c.height=sz;drawIcon(c.getContext('2d'),id,col,sz);iconCache[k]=c}return iconCache[k]}
 function getShipImg(id,col,w,h){const k=id+'|'+col+'|'+w+'x'+h;if(!shipCache[k]){const c=document.createElement('canvas');c.width=w;c.height=h;drawShipShape(c.getContext('2d'),id,col,w,h);shipCache[k]=c}return shipCache[k]}
 
-/* ---------- difficulties & achievements ---------- */
+/* ---------- diff & ach ---------- */
 const DIFFS=[['easy','Лёгкий','#3dff8e'],['normal','Нормальный','#ffd23f'],['hard','Сложный','#ff8c1a'],['harder','Harder','#ff5e3a'],['expert','Эксперт','#ff2d95'],['insane','Безумный','#b44dff'],['easy_demon','Easy Demon','#ff4d4d'],['medium_demon','Medium Demon','#e0245e'],['hard_demon','Hard Demon','#c01848'],['insane_demon','Insane Demon','#8b0030'],['extreme_demon','Extreme Demon','#4d0018']];
 const DI={};DIFFS.forEach((d,i)=>DI[d[0]]=i);
 const DEMONS=['easy_demon','medium_demon','hard_demon','insane_demon','extreme_demon'];
@@ -317,6 +318,7 @@ const ACHS=[
 {id:'builder',n:'Строитель',d:'Сохрани уровень',c:()=>MYLEVELS.length>0},
 {id:'builder5',n:'Архитектор',d:'5 уровней',c:()=>MYLEVELS.length>=5},
 {id:'publisher',n:'Публицист',d:'Выложи онлайн',c:()=>!!ACH.publisher},
+{id:'officialMaker',n:'Официальный автор',d:'Сделай официальный уровень',c:()=>CUSTOM_OFFICIAL.length>0},
 {id:'onlineClear',n:'Онлайн-прохожденец',d:'Пройди онлайн уровень',c:()=>!!ACH.onlineClear},
 {id:'poster',n:'Блогер',d:'Опубликуй пост',c:()=>!!ACH.poster},
 {id:'liker',n:'Сердцеед',d:'Лайкни уровень',c:()=>!!ACH.liker},
@@ -367,7 +369,7 @@ pu:'pd',pd:'pu',pus:'pds',pds:'pus',pc:'ps',ps:'pc',pcs:'pss',pss:'pcs',
 oy:'op',op:'ob',ob:'oy',py:'pyd',pyd:'pp',pp:'ppd',ppd:'pb',pb:'py',
 fs:'fsd',fsd:'fs',ln:'lnv',lnv:'ln',tp:'tpOut',tpOut:'tp'};
 
-/* ---------- verified segments ---------- */
+/* ---------- segments (все проверены) ---------- */
 const SP=10.4;
 function O(t,x,y,l){return{t:t,x:x,y:y,l:l==null?1:l}}
 function seg_flat(n){return[[],n]}
@@ -382,68 +384,67 @@ function seg_orb8(){const o=[];for(let i=0;i<8;i++)o.push(O('s',3+i,0));o.push(O
 function seg_chain10(){const o=[];for(let i=0;i<10;i++)o.push(O('s',3+i,0));o.push(O('oy',5,2),O('oy',9,3));return[o,19]}
 function seg_padwall(){const o=[O('py',2,0),O('s',3,0),O('s',4,0),O('s',7,0),O('s',8,0)];
 for(const wx of[5,6])for(let j=0;j<3;j++)o.push(O(wx===5?'b':'b4',wx,j));return[o,15]}
+/* BLUE с обязательным возвратом pd */
 function seg_blue(){const o=[O('ob',3,2)];
-for(let i=1;i<20;i++){o.push(O('b',3+i,6));o.push(O('s',3+i,0))}
-o.push(O('sd',9,5),O('sd',16,5));return[o,26]}
+for(let i=1;i<=20;i++){o.push(O('b',3+i,6));o.push(O('s',3+i,0))}
+o.push(O('sd',9,5),O('sd',16,5),O('pd',25,0));return[o,32]}
 function seg_side(){return[[O('b',3,0),O('b',3,1),O('sR',4,1),O('b',5,0),O('b',5,1),O('sL',2,1),O('ss',7,0)],12]}
+function seg_gap(){return[[O('s',3,0),O('ss',6,0),O('s',9,0)],14]}
+function seg_mini(){return[[O('ss',3,0),O('ss',4,0),O('ss',5,0),O('ss',6,0)],12]}
 function seg_deco(n){const o=[];for(let i=0;i<n;i++){o.push(O('fs',2+i,0,0));if(i%2===0)o.push(O('fg',2+i,4,0));if(i%3===0)o.push(O('fc',2+i,6,0))}
 o.push(O('ln',2,3,0),O('hb',4,5,0),O('fa',6,2,0));return[o,n+6]}
+/* SHIP: чередование верх/низ + потолочные опасности */
 function seg_ship(L,style){const o=[O('ps',0,0),O('pc',L-8,0)];
 for(let i=2;i<L-2;i++)o.push(O('b',i,10));
 let px=12,k=0;
-while(px<L-20){
- if(style==='open'){const h=(k%2)?2:3;for(const wx of[px,px+1])for(let j=0;j<h;j++)o.push(O('b',wx,j));
-  if(k%3===0)o.push(O('fs',px+5,0,0));px+=20}
- else if(style==='tunnel'){const gy=2+(k%3),gh=4;
-  for(const wx of[px,px+1]){for(let j=0;j<gy;j++)o.push(O('b',wx,j));for(let j=gy+gh;j<10;j++)o.push(O('b',wx,j))}
-  px+=16}
- else{const m=k%4;
-  if(m===0){for(const wx of[px,px+1])for(let j=0;j<3;j++)o.push(O('b',wx,j))}
-  else if(m===1){for(const wx of[px,px+1])for(let j=6;j<10;j++)o.push(O('b',wx,j))}
-  else if(m===2){o.push(O('w',px+.5,.15))}
-  else{o.push(O('sl',px,0),O('b',px+1,0),O('b',px+1,1),O('sr',px+2,1),O('b',px+2,0))}
-  px+=15}
- k++}
+while(px<L-22){const m=k%4;
+ if(m===0){for(const wx of[px,px+1])for(let j=0;j<3;j++)o.push(O('b',wx,j));o.push(O('sd',px+5,9))}
+ else if(m===1){for(const wx of[px,px+1])for(let j=6;j<10;j++)o.push(O('b',wx,j));o.push(O('s',px+5,0))}
+ else if(m===2){o.push(O('w',px+.5,.15));o.push(O('ws',px+4.5,9.5))}
+ else{for(const wx of[px,px+1]){for(let j=0;j<2;j++)o.push(O('b',wx,j));for(let j=8;j<10;j++)o.push(O('b',wx,j))}}
+ px+=14;k++}
 return[o,L]}
-const SEG={flat:seg_flat,sp1:seg_sp1,sp2:seg_sp2,sp3:seg_sp3,hill:seg_hill,stairs:seg_stairs,plateau:seg_plateau,orb6:seg_orb6,orb8:seg_orb8,chain10:seg_chain10,padwall:seg_padwall,blue:seg_blue,side:seg_side,deco:seg_deco,ship:seg_ship};
+const SEG={flat:seg_flat,sp1:seg_sp1,sp2:seg_sp2,sp3:seg_sp3,hill:seg_hill,stairs:seg_stairs,plateau:seg_plateau,orb6:seg_orb6,orb8:seg_orb8,chain10:seg_chain10,padwall:seg_padwall,blue:seg_blue,side:seg_side,gap:seg_gap,mini:seg_mini,deco:seg_deco,ship:seg_ship};
 function build(seq,target){const objs=[];let x=0;
 for(const it of seq){const r=SEG[it[0]].apply(null,it.slice(1));
  for(const o of r[0])objs.push({t:o.t,x:o.x+x,y:o.y,l:o.l});x+=r[1]}
 return{objs:objs,len:Math.max(target,x)}}
 const LEVELS=[
-Object.assign(build([['flat',8],['sp1'],['deco',4],['hill'],['sp1'],['orb6'],['deco',5],['sp1'],['hill'],['padwall'],['deco',4],['sp1'],['plateau'],['orb6'],['deco',5],['hill'],['sp1'],['ship',300,'open'],['deco',6],['sp1'],['hill'],['flat',8]],800),
+Object.assign(build([['flat',8],['sp1'],['hill'],['deco',3],['sp1'],['orb6'],['hill'],['sp1'],['plateau'],['padwall'],['deco',3],['mini'],['sp1'],['orb6'],['hill'],['gap'],['sp1'],['plateau'],['ship',300,'a'],['sp1'],['hill'],['orb6'],['sp1'],['plateau'],['deco',3],['sp1'],['hill'],['flat',6]],800),
  {key:'stereo_spikes',name:'Stereo Spikes',diff:'easy',stars:1,orbs:100,sap:10,icon:3,colors:[],song:'easy',official:true,bgIdx:0,groundIdx:0}),
-Object.assign(build([['flat',8],['sp2'],['deco',4],['stairs'],['orb8'],['sp2'],['hill'],['blue'],['deco',5],['padwall'],['sp2'],['plateau'],['orb8'],['deco',4],['stairs'],['sp2'],['ship',320,'tunnel'],['deco',5],['sp2'],['blue'],['orb8'],['hill'],['flat',8]],1010),
+Object.assign(build([['flat',8],['sp2'],['stairs'],['deco',3],['orb8'],['sp2'],['hill'],['blue'],['deco',3],['padwall'],['sp2'],['plateau'],['orb8'],['side'],['stairs'],['sp2'],['gap'],['ship',320,'a'],['sp2'],['blue'],['orb8'],['stairs'],['sp2'],['plateau'],['deco',3],['mini'],['sp2'],['hill'],['flat',6]],1010),
  {key:'back_on_spike',name:'Back on Spike',diff:'normal',stars:2,orbs:200,sap:15,icon:4,colors:[5,6,7],song:'normal',official:true,bgIdx:1,groundIdx:1}),
-Object.assign(build([['flat',8],['sp3'],['deco',4],['chain10'],['sp2'],['blue'],['deco',5],['padwall'],['sp3'],['plateau'],['chain10'],['deco',4],['stairs'],['sp3'],['ship',280,'mixed'],['deco',5],['chain10'],['sp3'],['blue'],['orb8'],['side'],['ship',340,'mixed'],['deco',6],['sp2'],['flat',8]],1248),
+Object.assign(build([['flat',8],['sp3'],['deco',3],['chain10'],['sp2'],['blue'],['deco',3],['padwall'],['sp3'],['plateau'],['chain10'],['side'],['stairs'],['sp3'],['gap'],['ship',280,'a'],['chain10'],['sp3'],['blue'],['orb8'],['side'],['mini'],['ship',340,'a'],['sp3'],['chain10'],['plateau'],['deco',3],['sp2'],['hill'],['flat',6]],1248),
  {key:'polarspike',name:'PolarSpike',diff:'hard',stars:3,orbs:300,sap:25,icon:5,colors:[8,9,10],song:'hard',official:true,bgIdx:2,groundIdx:2})];
 (function(){const seq=[['flat',8]];
-for(let i=0;i<28;i++){seq.push(['blue']);if(i%4===3)seq.push(['deco',4])}
-seq.push(['ship',156,'tunnel']);seq.push(['flat',8]);
+for(let i=0;i<24;i++){seq.push(['blue']);if(i%4===3)seq.push(['deco',3])}
+seq.push(['ship',156,'a']);seq.push(['sp2']);seq.push(['flat',6]);
 LEVELS.push(Object.assign(build(seq,936),{key:'the_challenge',name:'The Challenge',diff:'harder',stars:4,orbs:500,sap:50,icon:0,colors:[],song:'hell',official:true,story:true,bgIdx:3,groundIdx:3}))})();
 
-/* ---------- PHYSICS beta5 ---------- */
+/* ---------- PHYSICS beta6: SAT hitboxes ---------- */
 const DT=1/240,GRAV=62,JUMP=16,MAXFALL=27,SG=34,ST=68,SMAX=14,ORBR=1.35,TAPBUF=.12;
 const OUT_TOP=15,OUT_BOT=-4;
-const HB={cubeSolid:[0,0,1,1],cubeHaz:[.25,.25,.75,.75],shipSolid:[.05,.22,.95,.78],shipHaz:[.18,.3,.82,.7]};
-function triHit(px,py,hb,ox,oy,dir,k){
-k=k||1;
+const HB={cubeSolid:[.02,.02,.98,.98],cubeHaz:[.30,.30,.70,.70],shipSolid:[.06,.24,.94,.76],shipHaz:[.22,.34,.78,.66]};
+function triAABB(px,py,hb,ox,oy,dir,k){
 const hx0=px+hb[0],hx1=px+hb[2],hy0=py+hb[1],hy1=py+hb[3];
-let top,tip,axis;
-if(dir==='up'){top=oy+.92*k;tip=oy+(1-k)*.5+.06*k;axis='v'}
-else if(dir==='down'){top=oy+1-((1-k)*.5+.06*k);tip=oy+1-.92*k;axis='v'}
-else if(dir==='left'){top=ox+.92*k;tip=ox+(1-k)*.5+.06*k;axis='h'}
-else{top=ox+1-((1-k)*.5+.06*k);tip=ox+1-.92*k;axis='h'}
-if(axis==='v'){const lo=Math.min(top,tip),hi=Math.max(top,tip);
- if(hy1<=lo||hy0>=hi)return false;
- const yy=(dir==='up')?Math.max(hy0,lo):Math.min(hy1,hi);
- const t=Math.abs(yy-top)/Math.abs(tip-top),hw=.42*k*(1-t);
- const cx=ox+.5,nx=Math.min(Math.max(cx,hx0),hx1);return Math.abs(nx-cx)<hw}
-const lo=Math.min(top,tip),hi=Math.max(top,tip);
-if(hx1<=lo||hx0>=hi)return false;
-const xx=(dir==='left')?Math.max(hx0,lo):Math.min(hx1,hi);
-const t=Math.abs(xx-top)/Math.abs(tip-top),hh=.42*k*(1-t);
-const cy=oy+.5,ny=Math.min(Math.max(cy,hy0),hy1);return Math.abs(ny-cy)<hh}
+const c=.5,hw=.40*k,L=.90*k,off=(1-k)*.5;
+let p0,p1,p2;
+if(dir==='up'){p0=[ox+c-hw,oy+off];p1=[ox+c+hw,oy+off];p2=[ox+c,oy+off+L]}
+else if(dir==='down'){p0=[ox+c-hw,oy+1-off];p1=[ox+c+hw,oy+1-off];p2=[ox+c,oy+1-off-L]}
+else if(dir==='left'){p0=[ox+1-off,oy+c-hw];p1=[ox+1-off,oy+c+hw];p2=[ox+1-off-L,oy+c]}
+else{p0=[ox+off,oy+c-hw];p1=[ox+off,oy+c+hw];p2=[ox+off+L,oy+c]}
+const xs=[p0[0],p1[0],p2[0]],ys=[p0[1],p1[1],p2[1]];
+if(hx1<=Math.min.apply(null,xs)||hx0>=Math.max.apply(null,xs))return false;
+if(hy1<=Math.min.apply(null,ys)||hy0>=Math.max.apply(null,ys))return false;
+const rx=[hx0,hx1,hx1,hx0],ry=[hy0,hy0,hy1,hy1],pts=[p0,p1,p2];
+for(let i=0;i<3;i++){const a=pts[i],b=pts[(i+1)%3];
+ const nx=-(b[1]-a[1]),ny=b[0]-a[0];
+ if(nx===0&&ny===0)continue;
+ let rmin=1e18,rmax=-1e18,tmin=1e18,tmax=-1e18;
+ for(let j=0;j<4;j++){const v=nx*rx[j]+ny*ry[j];if(v<rmin)rmin=v;if(v>rmax)rmax=v}
+ for(let j=0;j<3;j++){const v=nx*pts[j][0]+ny*pts[j][1];if(v<tmin)tmin=v;if(v>tmax)tmax=v}
+ if(rmax<=tmin||tmax<=rmin)return false}
+return true}
 function slopeSurf(o,cx){const t=o.t;
 if(t==='sl'||t==='sr'){if(cx<o.x||cx>o.x+1)return null;const f=cx-o.x;return o.y+(t==='sl'?f:1-f)}
 if(t==='slL'||t==='srL'){if(cx<o.x||cx>o.x+2)return null;const f=(cx-o.x)/2;return o.y+(t==='slL'?f:1-f)}
@@ -473,7 +474,6 @@ else{this.vy+=((held?ST-SG:-SG)*g)*DT;if(this.vy<-SMAX)this.vy=-SMAX;if(this.vy>
 const sb=this.mode==='cube'?HB.cubeSolid:HB.shipSolid,hb=this.mode==='cube'?HB.cubeHaz:HB.shipHaz;
 const prevY=this.y,wasG=this.grounded,wasS=this.onSlope;
 this.x+=SP*this.spd*DT;this.y+=this.vy*DT;this.grounded=false;this.onSlope=false;
-/* ПОЛ снизу есть всегда; СВЕРХУ невидимого пола НЕТ (фикс secret way) */
 if(this.y+sb[1]<=0){this.y=-sb[1];if(this.vy<0)this.vy=0;if(g===1)this.grounded=true}
 if(this.y>OUT_TOP||this.y+1<OUT_BOT){this.dead=true;return}
 const near=this.near();
@@ -498,8 +498,8 @@ for(let n=0;n<near.length;n++){const idx=near[n],o=this.objs[idx],t=o.t,ox=o.x,o
  else if(SPIKES[t]){
   const dir=t==='s'?'up':t==='sd'?'down':t==='sL'?'left':t==='sR'?'right':t==='ss'?'up':t==='ssd'?'down':t==='ssL'?'left':'right';
   const k=(t.charAt(1)==='s')?.55:1;
-  if(triHit(this.x,this.y,hb,ox,oy,dir,k)){this.dead=true;return}}
- else if(t==='w'||t==='ws'){const r=(t==='ws'?.5:.85)*.66;
+  if(triAABB(this.x,this.y,hb,ox,oy,dir,k)){this.dead=true;return}}
+ else if(t==='w'||t==='ws'){const r=(t==='ws'?.5:.85)*.62;
   const cx=Math.min(Math.max(ox+.5,this.x+hb[0]),this.x+hb[2]);
   const cy=Math.min(Math.max(oy+.5,this.y+hb[1]),this.y+hb[3]);
   if((cx-(ox+.5))*(cx-(ox+.5))+(cy-(oy+.5))*(cy-(oy+.5))<r*r){this.dead=true;return}}
@@ -549,6 +549,7 @@ if(editor.on)editorKey(e)});
 addEventListener('keyup',e=>{if(isJumpKey(e))keys.jump=false});
 gc.addEventListener('pointerdown',e=>{e.preventDefault();mouse.down=true;jumpPress()});
 addEventListener('pointerup',()=>{mouse.down=false});
+function allLevels(){return LEVELS.concat(CUSTOM_OFFICIAL)}
 function startLevel(lv,practice,fromEditor){
 const objs=normObjs(lv.objs);
 game={lv:Object.assign({},lv,{objs:objs,len:Math.max(40,Number(lv.len)||safeLen(objs))}),practice:!!practice,fromEditor:!!fromEditor,
@@ -575,7 +576,7 @@ game.dead=false;game.deadT=0;acc=0;$('#hudAtt').textContent='Попытка '+ga
 function win(){if(game.won)return;game.won=true;game.paused=true;const lv=game.lv;
 if(lv.official){const prev=P[lv.key]||{},first=!prev.normal;
 P[lv.key]=Object.assign({},prev,{best:100,normal:true,att:game.att,deaths:prev.deaths||{}});
-if(first){STATS.stars+=lv.stars;STATS.orbs+=lv.orbs;STATS.sap+=lv.sap;STATS.completed++;
+if(first){STATS.stars+=lv.stars||0;STATS.orbs+=lv.orbs||0;STATS.sap+=lv.sap||0;STATS.completed++;
 if(DEMONS.indexOf(lv.diff)>=0)STATS.demons++;
 if(lv.icon&&S.uIcons.indexOf(lv.icon)<0)S.uIcons.push(lv.icon);
 (lv.colors||[]).forEach(c=>{if(S.uColors.indexOf(c)<0)S.uColors.push(c)});
@@ -590,7 +591,7 @@ FB.get('levels/'+id).then(cur=>{if(cur)FB.upd('levels/'+id,{clears:(cur.clears||
 saveProg()}
 checkAch();
 let rew='';
-if(lv.official){rew='<span>⭐ '+lv.stars+'</span><span>🔮 '+lv.orbs+'</span><span>💎 '+lv.sap+'</span>';
+if(lv.official){rew='<span>⭐ '+(lv.stars||0)+'</span><span>🔮 '+(lv.orbs||0)+'</span><span>💎 '+(lv.sap||0)+'</span>';
 if(lv.icon)rew+='<span>🎨 иконка '+lv.icon+'</span>';
 if((lv.colors||[]).length)rew+='<span>🌈 цвета '+lv.colors.join('-')+'</span>';
 const sr={stereo_spikes:2,back_on_spike:3,polarspike:4}[lv.key];if(sr)rew+='<span>🚀 корабль '+sr+'</span>'}
@@ -662,11 +663,11 @@ else if(SLOPES[t]){const wd=(t==='slL'||t==='srL')?2:1;
 else if(SPIKES[t]){const k=(t.charAt(1)==='s')?.55:1;
  const dir=t==='s'?'up':t==='sd'?'down':t==='sL'?'left':t==='sR'?'right':t==='ss'?'up':t==='ssd'?'down':t==='ssL'?'left':'right';
  ctx.fillStyle='#e8e8f0';ctx.strokeStyle='#0a0a14';ctx.lineWidth=1;ctx.beginPath();
- const c=.5,hw=.4*k,L2=.92*k,off=(1-k)*.5;
- if(dir==='up'){ctx.moveTo(x+u*(c-hw),y-u*off);ctx.lineTo(x+u*(c+hw),y-u*off);ctx.lineTo(x+u*c,y-u*(off+L2))}
- else if(dir==='down'){ctx.moveTo(x+u*(c-hw),y-u*(1-off));ctx.lineTo(x+u*(c+hw),y-u*(1-off));ctx.lineTo(x+u*c,y-u*(1-off-L2))}
- else if(dir==='left'){ctx.moveTo(x+u*(1-off),y-u*(c-hw));ctx.lineTo(x+u*(1-off),y-u*(c+hw));ctx.lineTo(x+u*(1-off-L2),y-u*c)}
- else{ctx.moveTo(x+u*off,y-u*(c-hw));ctx.lineTo(x+u*off,y-u*(c+hw));ctx.lineTo(x+u*(off+L2),y-u*c)}
+ const c=.5,hw=.40*k,L=.90*k,off=(1-k)*.5;
+ if(dir==='up'){ctx.moveTo(x+u*(c-hw),y-u*off);ctx.lineTo(x+u*(c+hw),y-u*off);ctx.lineTo(x+u*c,y-u*(off+L))}
+ else if(dir==='down'){ctx.moveTo(x+u*(c-hw),y-u*(1-off));ctx.lineTo(x+u*(c+hw),y-u*(1-off));ctx.lineTo(x+u*c,y-u*(1-off-L))}
+ else if(dir==='left'){ctx.moveTo(x+u*(1-off),y-u*(c-hw));ctx.lineTo(x+u*(1-off),y-u*(c+hw));ctx.lineTo(x+u*(1-off-L),y-u*c)}
+ else{ctx.moveTo(x+u*off,y-u*(c-hw));ctx.lineTo(x+u*off,y-u*(c+hw));ctx.lineTo(x+u*(off+L),y-u*c)}
  ctx.closePath();ctx.fill();ctx.stroke()}
 else if(t==='w'||t==='ws'){const r=(t==='ws'?.5:.85)*u;
  ctx.save();ctx.translate(x+u*.5,y-u*.5);ctx.rotate(performance.now()/320);ctx.fillStyle='#c9ced6';ctx.beginPath();
@@ -678,7 +679,7 @@ else if(PADS[t]){const inv=(t==='pyd'||t==='ppd');
  const c=(t==='py'||t==='pyd')?'#ffd23f':(t==='pp'||t==='ppd')?'#ff2d95':'#4d79ff';
  const cy=inv?y-u*.88:y-u*.12;
  ctx.fillStyle=c;ctx.beginPath();ctx.ellipse(x+u*.5,cy,u*.45,u*.16,0,0,7);ctx.fill();
- ctx.globalAlpha=.35;ctx.fillRect(x+u*.15,inv?y-u*.5:y-u*.5,u*.7,u*.35);ctx.globalAlpha=1}
+ ctx.globalAlpha=.35;ctx.fillRect(x+u*.15,y-u*.5,u*.7,u*.35);ctx.globalAlpha=1}
 else if(t==='tp'||t==='tpOut'){const c=t==='tp'?'#ff9f1a':'#2ec4b6';
  ctx.strokeStyle=c;ctx.lineWidth=3;ctx.beginPath();ctx.arc(x+u*.5,y-u*.5,u*.38,0,7);ctx.stroke();
  ctx.globalAlpha=.18;ctx.fillStyle=c;ctx.fill();ctx.globalAlpha=1;
@@ -738,7 +739,8 @@ const mk=(lab,opts,key)=>{const w=ce('div','small',lab);w.style.margin='4px 0 2p
 mk('Бэкграунд',[[0,'Синий'],[1,'Ночь'],[2,'Пурпур'],[3,'Ад']],'bgIdx');
 mk('Граунд',[[0,'Бирюза'],[1,'Фиолет'],[2,'Розовый'],[3,'Кровь']],'groundIdx');
 mk('Цвет куба',COLORS.map((c,i)=>[i+1,'цвет '+(i+1)]),'color');
-$('#eLayer').textContent='🗂 Слой '+editor.layer;$('#eTid').textContent='🔗 TP id: '+editor.tid}
+$('#eLayer').textContent='🗂 Слой '+editor.layer;$('#eTid').textContent='🔗 TP id: '+editor.tid;
+$('#eOfficial').style.display=(FB.uid&&FB.uid===OWNER_UID)?'block':'none'}
 function openEditor(load){editor.on=true;$('#editorUI').style.display='block';
 document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));
 if(load){editor.objs=normObjs(load.objs);editor.name=load.name;editor.desc=load.desc||'';editor.id=load.id;editor.created=load.created;editor.copiedFrom=load.copiedFrom||null;editor.meta=Object.assign({bgIdx:0,groundIdx:0,color:S.color},load.meta||{})}
@@ -858,17 +860,40 @@ if(!editor.id){await $('#eSave').onclick();if(!editor.id)return}
 const verified=confirm('Ты прошёл этот уровень?\nОК = verified');
 const rec={id:editor.id,name:editor.name,desc:editor.desc,objs:normObjs(editor.objs),len:safeLen(editor.objs),created:editor.created||Date.now(),published:Date.now(),author:FB.uid,aid:FB.profile.aid,authorNick:FB.profile.nick,verified:verified,copiedFrom:editor.copiedFrom||null,meta:editor.meta,plays:0,clears:0};
 try{await FB.set('levels/'+editor.id,rec);ACH.publisher=true;checkAch();toast('🌐 Опубликовано!');show('online')}catch(e){toast('Ошибка')}};
+/* АДМИН: сделать уровень официальным */
+$('#eOfficial').onclick=async()=>{
+if(!FB.uid||FB.uid!==OWNER_UID)return toast('Только владелец');
+if(!editor.objs.length)return toast('Пустой уровень');
+if(!editor.id){await $('#eSave').onclick();if(!editor.id)return}
+const diff=prompt('Сложность (easy/normal/hard/harder/expert/insane/easy_demon/medium_demon/hard_demon/insane_demon/extreme_demon):','hard');
+if(diff===null)return;
+const stars=parseInt(prompt('Звёзды:','3'))||0;
+const orbs=parseInt(prompt('Орбы:','300'))||0;
+const sap=parseInt(prompt('Сапфиры:','25'))||0;
+const key='off_'+editor.id;
+const rec={key:key,id:editor.id,name:editor.name,objs:normObjs(editor.objs),len:safeLen(editor.objs),
+ diff:DIFFS.find(d=>d[0]===diff)?diff:'hard',stars:stars,orbs:orbs,sap:sap,icon:0,colors:[],
+ song:diff.indexOf('demon')>=0?'hell':diff==='easy'?'easy':diff==='normal'?'normal':'hard',
+ official:true,custom:true,bgIdx:editor.meta.bgIdx||0,groundIdx:editor.meta.groundIdx||0,color:editor.meta.color||1,author:FB.uid,created:Date.now()};
+const i=CUSTOM_OFFICIAL.findIndex(l=>l.key===key);
+if(i>=0)CUSTOM_OFFICIAL[i]=rec;else CUSTOM_OFFICIAL.push(rec);
+await saveOfficial();
+if(FB.online){try{await FB.set('officialLevels/'+editor.id,rec)}catch(e){}}
+checkAch();toast('👑 Добавлен в официальные!');editor.on=false;$('#editorUI').style.display='none';show('play')};
 function renderEditorHome(){const box=$('#ehList');box.innerHTML='';
 if(!MYLEVELS.length){box.innerHTML='<div class="small">Пока нет уровней. Нажми «Новый уровень» или «Найти старые».</div>';return}
 MYLEVELS.slice().sort((a,b)=>(b.updated||0)-(a.updated||0)).forEach(l=>{const c=ce('div','card lv');
-c.innerHTML='<div style="flex:1"><b>'+esc(l.name)+'</b><div class="small">'+esc(l.desc||'Без описания')+' • объектов: '+(l.objs||[]).length+'</div></div><div class="row"><button class="btn sm bPlay">▶</button><button class="btn ghost sm bEdit">✎</button><button class="btn ghost sm bCopy">⧉</button><button class="btn alt sm bDel">🗑</button></div>';
+const isOff=CUSTOM_OFFICIAL.some(o=>o.id===l.id);
+c.innerHTML='<div style="flex:1"><b>'+esc(l.name)+'</b>'+(isOff?' <span class="pill cp">👑 официальный</span>':'')+'<div class="small">'+esc(l.desc||'Без описания')+' • объектов: '+(l.objs||[]).length+'</div></div><div class="row"><button class="btn sm bPlay">▶</button><button class="btn ghost sm bEdit">✎</button><button class="btn ghost sm bCopy">⧉</button><button class="btn alt sm bDel">🗑</button></div>';
 c.querySelector('.bPlay').onclick=()=>{const objs=normObjs(l.objs);startLevel(Object.assign({key:'_saved_'+l.id,name:l.name,diff:'normal',song:'normal',objs:objs,len:safeLen(objs),stars:0,orbs:0,sap:0,colors:[]},l.meta||{}),false,true)};
 c.querySelector('.bEdit').onclick=()=>openEditor(l);
 c.querySelector('.bCopy').onclick=async()=>{const nl=JSON.parse(JSON.stringify(l));nl.id='lv'+Date.now();nl.name=l.name+' (копия)';nl.created=Date.now();nl.updated=Date.now();MYLEVELS.push(nl);await saveLevels();renderEditorHome();toast('Скопировано')};
-c.querySelector('.bDel').onclick=async()=>{if(!confirm('Удалить?'))return;MYLEVELS=MYLEVELS.filter(x=>x.id!==l.id);await saveLevels();if(FB.uid&&FB.online){try{await FB.del('users/'+FB.uid+'/levels/'+l.id)}catch(e){}}renderEditorHome()};
+c.querySelector('.bDel').onclick=async()=>{if(!confirm('Удалить?'))return;MYLEVELS=MYLEVELS.filter(x=>x.id!==l.id);await saveLevels();
+CUSTOM_OFFICIAL=CUSTOM_OFFICIAL.filter(x=>x.id!==l.id);await saveOfficial();
+if(FB.uid&&FB.online){try{await FB.del('users/'+FB.uid+'/levels/'+l.id)}catch(e){}}renderEditorHome()};
 box.appendChild(c)})}
 $('#newCube').onclick=()=>openEditor();
-$('#importOld').onclick=async()=>{const before=MYLEVELS.length;MYLEVELS=await migrateLevels(MYLEVELS);await saveLevels();renderEditorHome();toast(MYLEVELS.length>before?('Найдено: '+(MYLEVELS.length-before)):'Новых старых уровней нет')};
+$('#importOld').onclick=async()=>{const before=MYLEVELS.length;MYLEVELS=await migrateLevels(MYLEVELS);await saveLevels();renderEditorHome();toast(MYLEVELS.length>before?('Найдено: '+(MYLEVELS.length-before)):'Новых старых нет')};
 
 /* ---------- Firebase ---------- */
 const FB={uid:null,profile:null,ready:false,online:false,auth:null,db:null,m:{}};
@@ -878,6 +903,9 @@ const A=await fbTimeout(import('https://www.gstatic.com/firebasejs/10.12.2/fireb
 const U=await fbTimeout(import('https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js'),8000);
 const D=await fbTimeout(import('https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js'),8000);
 const app=A.initializeApp(FB_CONFIG);FB.auth=U.getAuth(app);FB.db=D.getDatabase(app);FB.m={U:U,D:D};FB.online=true;
+try{const ol=await fbTimeout(D.get(D.ref(FB.db,'officialLevels')),6000);const v=ol.val();
+if(v){const arr=Object.keys(v).map(k=>v[k]);const seen={};CUSTOM_OFFICIAL.forEach(o=>seen[o.key]=1);
+arr.forEach(o=>{if(o&&o.key&&!seen[o.key]){seen[o.key]=1;CUSTOM_OFFICIAL.push(o)}});await saveOfficial()}}catch(e){}
 U.onAuthStateChanged(FB.auth,async u=>{
 if(u){FB.uid=u.uid;
 try{const snap=await fbTimeout(D.get(D.ref(FB.db,'users/'+u.uid)),6000);FB.profile=snap.val()}catch(e){FB.profile=null}
@@ -895,7 +923,8 @@ else{FB.uid=null;FB.profile=null}
 FB.ready=true;refreshAccUI();
 if($('#s-account').classList.contains('on'))renderAccount();
 if($('#s-chat').classList.contains('on'))startChat();
-if($('#s-editorhome').classList.contains('on'))renderEditorHome()});
+if($('#s-editorhome').classList.contains('on'))renderEditorHome();
+if($('#s-play').classList.contains('on'))renderLevels()});
 }catch(e){console.warn('FB offline:',e.message);FB.ready=true;FB.online=false;refreshAccUI()}}
 FB.get=async p=>{if(!FB.online)throw new Error('offline');const D=FB.m.D;return(await fbTimeout(D.get(D.ref(FB.db,p)),7000)).val()};
 FB.set=async(p,v)=>{const D=FB.m.D;return fbTimeout(D.set(D.ref(FB.db,p),v),7000)};
@@ -1190,16 +1219,16 @@ const cv2=document.createElement('canvas');cv2.width=64;cv2.height=40;drawShipSh
 c.onclick=()=>{if(!un)return toast('Пройди '+su[i]);S.shipIcon=i;saveSet();renderIcons();syncProgress()};row.appendChild(c)}
 checkAch()}
 function renderLevels(){const box=$('#lvList');box.innerHTML='';
-const note=ce('div','small','ℹ В следующих обновлениях будут новые официальные уровни');note.style.cssText='margin-bottom:9px';box.appendChild(note);
+const note=ce('div','small','ℹ Ты можешь делать официальные уровни сам: редактор → сохранить → «👑 В официальные» (для владельца)');note.style.cssText='margin-bottom:9px';box.appendChild(note);
 const faceCol={easy:'#00e5ff',normal:'#3dff8e',hard:'#ffd23f',harder:'#ff5e3a'};
 const shipRew={stereo_spikes:2,back_on_spike:3,polarspike:4};
-LEVELS.forEach(lv=>{
+allLevels().forEach(lv=>{
 if(lv.story&&!STORY.done&&!(P[lv.key]&&P[lv.key].normal)){
  const c=ce('div','card lv lock');c.innerHTML='<div class="face" style="background:#4d0018">🔒</div><div style="flex:1"><b>The Challenge</b><div class="small">Открой в «Сюжет»</div></div>';box.appendChild(c);return}
 const p=P[lv.key]||{best:0};const c=ce('div','card lv');
-c.innerHTML='<div class="face" style="background:radial-gradient(circle at 35% 30%,#fff,'+(faceCol[lv.diff]||'#ff5e3a')+')">'+(lv.diff==='easy'?'😊':lv.diff==='normal'?'😐':lv.diff==='hard'?'😈':'🔥')+'</div>'+
-'<div style="flex:1"><div class="row"><b style="font-size:17px">'+lv.name+'</b><span class="tag">'+diffLabel(lv.diff)+'</span><span class="tag">★ '+lv.stars+'</span><span class="tag">'+fmtDur(lv.len)+'</span>'+(p.normal?'<span class="tag" style="color:#3dff8e">пройден</span>':'')+'</div>'+
-'<div class="small" style="margin-top:4px"><b>Награда:</b> '+lv.orbs+' орбов • '+lv.sap+' сапфиров'+(lv.icon?' • иконка '+lv.icon:'')+(lv.colors.length?' • цвета '+lv.colors.join('-'):'')+(shipRew[lv.key]?' • корабль '+shipRew[lv.key]:'')+'</div>'+
+c.innerHTML='<div class="face" style="background:radial-gradient(circle at 35% 30%,#fff,'+(faceCol[lv.diff]||diffColor(lv.diff))+')">'+(lv.diff==='easy'?'😊':lv.diff==='normal'?'😐':lv.diff==='hard'?'😈':'🔥')+'</div>'+
+'<div style="flex:1"><div class="row"><b style="font-size:17px">'+esc(lv.name)+'</b>'+(lv.custom?'<span class="pill cp">👑</span>':'')+'<span class="tag">'+diffLabel(lv.diff)+'</span><span class="tag">★ '+(lv.stars||0)+'</span><span class="tag">'+fmtDur(lv.len)+'</span>'+(p.normal?'<span class="tag" style="color:#3dff8e">пройден</span>':'')+'</div>'+
+'<div class="small" style="margin-top:4px"><b>Награда:</b> '+(lv.orbs||0)+' орбов • '+(lv.sap||0)+' сапфиров'+(lv.icon?' • иконка '+lv.icon:'')+((lv.colors||[]).length?' • цвета '+lv.colors.join('-'):'')+(shipRew[lv.key]?' • корабль '+shipRew[lv.key]:'')+'</div>'+
 '<div class="bar"><i style="width:'+(p.best||0)+'%"></i></div><div class="small">Лучший: '+(p.best||0)+'% • попыток: '+(p.att||0)+'</div></div>'+
 '<div class="row" style="flex-direction:column"><button class="btn bPlay">Играть</button><button class="btn ghost sm bPrac">Практика</button><button class="btn ghost sm bTrack">📊</button></div>';
 c.querySelector('.bPlay').onclick=()=>{sfx('click');startLevel(lv,false,false)};
@@ -1236,6 +1265,6 @@ document.querySelectorAll('[data-lock]').forEach(b=>b.onclick=()=>toast('В бу
 s.style.cssText='width:'+z+'px;height:'+z+'px;left:'+(Math.random()*100)+'%;animation-duration:'+(14+Math.random()*22)+'s;animation-delay:-'+(Math.random()*20)+'s';bg.appendChild(s)}})();
 addEventListener('pointerdown',()=>{try{ac().resume()}catch(e){}if(!game)playMenu()});
 (async function boot(){resize();await loadAll();initSettings();initFB();show('main');checkAch();
-console.log('%cSPIKE DASH beta 5%c SPiKes software • spk • тгк nasvseh','color:#00e5ff;font-weight:bold;font-size:16px','color:#ff2d95')})();
+console.log('%cSPIKE DASH beta 6%c SPiKes software • spk • тгк nasvseh','color:#00e5ff;font-weight:bold;font-size:16px','color:#ff2d95')})();
 </script>
 </body></html>
