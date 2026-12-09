@@ -816,7 +816,6 @@ async function openProfile(uid){show('account');const box=$('#accPanel');box.inn
  drawIcon(box.querySelector('#pi').getContext('2d'),u.icon||1,COLORS[(u.color||1)-1],40);
  drawShip(box.querySelector('#ps').getContext('2d'),u.shipIcon||1,COLORS[(u.color||1)-1],40);
  box.querySelector('.af').onclick=()=>addFriend(String(u.aid))}
-}
 $('#topMode').onchange=renderTop;$('#topCat').onchange=renderTop;
 
 /* ---------- settings & icons UI ---------- */
