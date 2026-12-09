@@ -83,7 +83,7 @@ table.lb tr:first-child td{color:var(--gold);font-weight:800}
 <section class="screen on" id="s-main">
   <h1 class="logo">SPIKE DASH</h1>
   <div class="sub">SPiKes software • spk • beta 2 • тгк nasvseh</div>
-  <div class="banner">🔥 Создавай прям щас уровни! Игра только появилась — шанс на оценку твоего уровня почти 100%!</div>
+  <div class="banner">🔥 Создавай уровни прям щас! Игра только появилась — шанс на оценку твоего уровня почти 100%!</div>
   <div class="menu">
     <div class="mbtn" data-go="play"><b>▶️</b>Играть</div>
     <div class="mbtn" data-go="settings"><b>⚙️</b>Настройки</div>
@@ -105,9 +105,9 @@ table.lb tr:first-child td{color:var(--gold);font-weight:800}
 <section class="screen" id="s-online"><button class="btn ghost back" data-go="main">← Меню</button>
   <h1 class="logo" style="font-size:38px">ОНЛАЙН УРОВНИ</h1>
   <div class="panel" style="margin-bottom:12px"><div class="row">
-    <label>Сортировка:</label><select id="onSort"><option value="new">По созданию (новые сверху)</option><option value="old">По созданию (старые сверху)</option><option value="diffup">Сложность ↑</option><option value="diffdown">Сложность ↓</option></select>
+    <label>Сортировка:</label><select id="onSort"><option value="new">По созданию (новые сверху)</option><option value="old">По созданию (старые сверху)</option><option value="diffup">Сложность ↑</option><option value="diffdown">Сложность ↓</option><option value="likes">Количество лайков</option><option value="plays">Количество заходов</option></select>
     <label>Сложность:</label><select id="onDiff"><option value="">Все</option></select>
-    <label><input type="checkbox" id="onRatedOnly"> Только последние оценённые</label>
+    <label><input type="checkbox" id="onRatedOnly"> Только оценённые</label>
   </div></div>
   <div class="panel" id="onList"></div></section>
 
@@ -205,19 +205,24 @@ document.querySelectorAll('[data-lock]').forEach(b=>b.onclick=()=>toast('🔒 В
 /* старое меню beta 1: падающие кубики на фоне */
 (function(){const bg=$('#bg');for(let i=0;i<16;i++){const s=ce('i');const z=20+Math.random()*70;s.style.cssText=`width:${z}px;height:${z}px;left:${Math.random()*100}%;animation-duration:${14+Math.random()*22}s;animation-delay:-${Math.random()*20}s`;bg.appendChild(s)}})();
 
-/* ---------- storage (quota-safe) ---------- */
+/* ---------- storage v3: IndexedDB (big) + localStorage (tiny) ---------- */
 const DEF={fps:60,showFps:0,mus:70,sfx:80,url:'',autoCp:1,shake:1,icon:1,color:1,shipIcon:1,unlockedIcons:[1,2],unlockedColors:[1,2,3,4,5],unlockedShip:[1]};
-function lsGet(k,f){try{const v=localStorage.getItem(k);return v?JSON.parse(v):f}catch(e){return f}}
-function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){console.warn('storage full:',k);return false}}
-// одноразовая уборка старых ключей beta 1, чтобы освободить квоту
-(function(){try{if(localStorage.getItem('sd_set_v2')){['sd_set','sd_prog','sd_stats','sd_levels'].forEach(k=>localStorage.removeItem(k))}}catch(e){}})();
-let S=Object.assign({},DEF,lsGet('sd_set_v2',{}));
-let P=lsGet('sd_prog_v2',{});
-let STATS=lsGet('sd_stats_v2',{orbs:0,stars:0,sap:0,cp:0,completed:0,demons:0,att:0});
-let MYLEVELS=lsGet('sd_levels_v2',[]);
-function saveSet(){lsSet('sd_set_v2',S)}
-function saveProg(){lsSet('sd_prog_v2',P);lsSet('sd_stats_v2',STATS)}
-function saveLevels(){if(!lsSet('sd_levels_v2',MYLEVELS)){toast('Хранилище переполнено — уровень сохранён только в аккаунте')}}
+let S=Object.assign({},DEF,(function(){try{return JSON.parse(localStorage.getItem('sd_set_v2')||'{}')}catch(e){return{}}})());
+let P={},STATS={orbs:0,stars:0,sap:0,cp:0,completed:0,demons:0,att:0},MYLEVELS=[],LOCAL_CHAT=[];
+let idb=null;
+function openIDB(){return new Promise(res=>{try{const rq=indexedDB.open('spikedash',1);
+ rq.onupgradeneeded=()=>{rq.result.createObjectStore('kv')};
+ rq.onsuccess=()=>{idb=rq.result;res(true)};rq.onerror=()=>res(false)}catch(e){res(false)}})}
+function idbGet(k){return new Promise(res=>{if(!idb)return res(null);try{const rq=idb.transaction('kv').objectStore('kv').get(k);rq.onsuccess=()=>res(rq.result==null?null:rq.result);rq.onerror=()=>res(null)}catch(e){res(null)}})}
+function idbSet(k,v){return new Promise(res=>{if(!idb)return res(false);try{const tx=idb.transaction('kv','readwrite');tx.objectStore('kv').put(v,k);tx.oncomplete=()=>res(true);tx.onerror=()=>res(false)}catch(e){res(false)}})}
+function lsSetTiny(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}
+function saveSet(){lsSetTiny('sd_set_v2',S);idbSet('set',S)}
+function saveProg(){idbSet('prog',P);idbSet('stats',STATS)}
+function saveLevels(){idbSet('levels',MYLEVELS)}
+function saveChatLocal(){idbSet('chat',LOCAL_CHAT)}
+async function loadAll(){await openIDB();
+ P=(await idbGet('prog'))||{};STATS=(await idbGet('stats'))||STATS;MYLEVELS=(await idbGet('levels'))||[];LOCAL_CHAT=(await idbGet('chat'))||[];
+ const s=await idbGet('set');if(s)S=Object.assign({},DEF,s);}
 const COLORS=['#00e5ff','#3dff8e','#ffd23f','#ff8c1a','#ff2d95','#b44dff','#ff4d4d','#4d79ff','#ffffff','#1a1a2e'];
 const BG=[['#170f30','#1c1440'],['#0d2b4e','#123a63'],['#2b0d2e','#3a1240']];
 const GROUND=['#2dd4bf','#8b5cf6','#f43f5e'];
@@ -358,21 +363,38 @@ class Sim{
   if(this.x>=this.len-1&&!this.dead){this.won=true;this.events.push('win')}
  }}
 
-/* ---------- game runtime ---------- */
-let game=null,last=performance.now(),keys={space:false},rafId=null;
+let game=null,last=performance.now(),acc=0,keys={space:false},rafId=null;
 const gc=$('#game'),gx=gc.getContext('2d');
 function resize(){gc.width=innerWidth;gc.height=innerHeight;$('#ecv').width=innerWidth;$('#ecv').height=innerHeight}
 addEventListener('resize',resize);resize();
 function held(){return keys.space||mouse.down||touch.down}
 const mouse={down:false},touch={down:false};
-addEventListener('keydown',e=>{if(game&&!game.paused&&(e.code==='Space'||e.code==='ArrowUp'||e.code==='KeyW')){keys.space=true;game.sim.press();e.preventDefault()}});
-addEventListener('keyup',e=>{if(e.code==='Space'||e.code==='ArrowUp'||e.code==='KeyW')keys.space=false});
-addEventListener('mousedown',e=>{if(!game)return;mouse.down=true;game.sim.press()});
-addEventListener('mouseup',()=>mouse.down=false);
-addEventListener('touchstart',e=>{if(!game)return;touch.down=true;game.sim.press()},{passive:true});
-addEventListener('touchend',()=>touch.down=false);
-addEventListener('keydown',e=>{if(game&&!game.paused&&(e.code==='Escape'||e.code==='KeyP'))togglePause();
- if(game&&game.practice&&!game.paused){if(e.code==='KeyZ'){game.cp=[game.sim.x,game.sim.y,game.sim.grav,game.sim.mode,game.sim.spdMul];toast('✔ Чекпоинт')}if(e.code==='KeyX'){game.cp=null;toast('✖ Чекпоинт убран')}}});
+function startLevel(lv,practice,fromEditor){
+ game={lv,practice:!!practice,fromEditor:!!fromEditor,sim:new Sim(lv.objs,lv.len),att:(P[lv.key]&&P[lv.key].att)||0,cp:null,paused:false,dead:false,deadT:0,shake:0,_won:false};
+ $('#game').style.display='block';$('#hud').style.display='block';$('#hudAtt').textContent='Попытка '+(game.att+1);
+ document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));
+ if(fromEditor)$('#editorUI').style.display='none';
+ startMusic(lv.song||'easy');last=performance.now();acc=0;cancelAnimationFrame(rafId);rafId=requestAnimationFrame(loop)}
+function exitGame(){cancelAnimationFrame(rafId);rafId=null;stopMusic();game=null;$('#game').style.display='none';$('#hud').style.display='none';$('#ovPause').classList.remove('on');$('#ovWin').classList.remove('on')}
+function loop(now){if(!game)return;rafId=requestAnimationFrame(loop);
+ let dt=(now-last)/1000;last=now;if(dt>.1)dt=.1;
+ if(!game.paused&&!game.sim.dead&&!game.sim.won){acc+=dt;let guard=0;
+  while(acc>=DT&&guard<600){game.sim.step(held());acc-=DT;guard++;
+   for(const ev of game.sim.events){if(ev==='jump')sfx('jump');else if(ev==='orb')sfx('orb');else if(ev==='pad')sfx('pad');else if(ev==='portal')sfx('portal');else if(ev==='win'){sfx('win');win()}}
+   game.sim.events.length=0;
+   if(game.sim.dead){onDeath();break}if(game.sim.won)break}}
+ if(game.sim.dead){game.deadT+=dt;if(game.deadT>.6)respawn()}
+ if(game.shake>0)game.shake=Math.max(0,game.shake-dt*2);
+ render();
+ $('#hudPct').textContent=pct()+'%';$('#hudBar').style.width=pct()+'%'}
+function onDeath(){game.dead=true;game.deadT=0;game.att++;STATS.att++;const k=simKey();const prev=P[k]||{};P[k]=Object.assign({},prev,{att:game.att,best:Math.max(prev.best||0,pct())});saveProg();if(S.shake)game.shake=.4;sfx('die')}
+function simKey(){return game.lv.key}
+function pct(){return Math.max(0,Math.min(100,Math.round(game.sim.x/game.lv.len*100)))}
+function respawn(){const sim=game.sim;sim.dead=false;sim.t=0;
+ if(game.cp){sim.x=game.cp[0];sim.y=game.cp[1];sim.grav=game.cp[2];sim.mode=game.cp[3];sim.spdMul=game.cp[4];sim.vy=0}
+ else{sim.x=-8;sim.y=0;sim.vy=0;sim.grav=1;sim.mode='cube';sim.spdMul=1}
+ sim.grounded=true;sim.taps=[];sim.padCool=new Set();sim.orbUsed=new Set();game.dead=false;game.deadT=0;acc=0;
+ $('#hudAtt').textContent='Попытка '+game.att}
 
 function startLevel(lv,practice,fromEditor){
  game={lv,practice:!!practice,fromEditor:!!fromEditor,sim:new Sim(lv.objs,lv.len),att:P[lv.key]?.att||0,cp:null,paused:false,dead:false,deadT:0,shake:0,_won:false};
@@ -413,22 +435,26 @@ function win(){if(game._won)return;game._won=true;game.paused=true;
  $('#winReward').innerHTML=rew||'<span class="small">Наград нет (пользовательский уровень)</span>';
  stopMusic();$('#ovWin').classList.add('on');
 }
-function render(){const w=gc.width,h=gc.height;const camX=game.sim.x;const cell=Math.min(w/14,h/11);const offX=w*0.42;
+function render(){const w=gc.width,h=gc.height;const cell=Math.min(w/14,h/11);
+ const camX=game.sim.x-0;const offX=w*0.35;
  const shx=game.shake?(Math.random()-.5)*game.shake*cell:0,shy=game.shake?(Math.random()-.5)*game.shake*cell:0;
  const bg=BG[(game.lv.bgIdx||0)%BG.length];
  gx.fillStyle=bg[0];gx.fillRect(0,0,w,h);
- gx.fillStyle=bg[1];const stripe=cell;for(let sx=(-camX*cell)%stripe;sx<w;sx+=stripe*2)gx.fillRect(sx+shx,0,stripe,h);
- const X=wx=>(wx-camX)*cell+offX+shx,Y=wy=>h-cell*1.5-wy*cell+shy;
- gx.fillStyle=GROUND[(game.lv.groundIdx||0)%GROUND.length];gx.fillRect(0,Y(0),w,cell*1.5);
- gx.strokeStyle='rgba(255,255,255,.5)';gx.lineWidth=2;gx.beginPath();gx.moveTo(0,Y(0));gx.lineTo(w,Y(0));gx.stroke();
+ gx.fillStyle=bg[1];const stripe=cell;let start=(-camX*cell+offX)%stripe;if(start>0)start-=stripe;
+ for(let sx=start;sx<w;sx+=stripe*2)gx.fillRect(sx+shx,0,stripe,h);
+ const X=wx=>(wx-camX)*cell+offX+shx,Y=wy=>h-cell*1.6-wy*cell+shy;
+ const gy=Y(0);
+ gx.fillStyle=GROUND[(game.lv.groundIdx||0)%GROUND.length];gx.fillRect(0,gy,w,h-gy);
+ gx.strokeStyle='rgba(255,255,255,.5)';gx.lineWidth=2;gx.beginPath();gx.moveTo(0,gy);gx.lineTo(w,gy);gx.stroke();
  const col=COLORS[(game.lv.color||S.color)-1]||'#00e5ff';
- for(const o of game.lv.objs){if(o.x<camX-2||o.x>camX+w/cell+2)continue;drawObj(o,X,Y,cell,col)}
- const p=game.sim;const sz=cell*1.05;
- if(p.mode==='cube'){const img=getIcon(S.icon,col,Math.round(sz));gx.drawImage(img,X(p.x)+(sz-img.width)/2,Y(p.y+1)-img.height,sz,sz)}
- else{const img=getShip(S.shipIcon,col,Math.round(sz*1.1));const ang=Math.max(-.5,Math.min(.5,-p.vy*.02));gx.save();gx.translate(X(p.x)+sz*.55,Y(p.y+1)-sz*.4);gx.rotate(ang*p.grav);gx.drawImage(img,-sz*.55,-sz*.4,sz*1.1,sz*.8);gx.restore()}
+ const lo=camX-offX/cell-2,hi=camX+(w-offX)/cell+2;
+ for(const o of game.lv.objs){if(o.x<lo||o.x>hi)continue;drawObj(o,X,Y,cell,col)}
+ const p=game.sim;const sz=cell;
+ if(p.mode==='cube'){const img=getIcon(S.icon,col,Math.round(sz));gx.drawImage(img,X(p.x),Y(p.y+1),sz,sz)}
+ else{const img=getShip(S.shipIcon,col,Math.round(sz));const ang=Math.max(-.5,Math.min(.5,-p.vy*.02));gx.save();gx.translate(X(p.x)+sz*.5,Y(p.y+1)-sz*.5);gx.rotate(ang*p.grav);gx.drawImage(img,-sz*.5,-sz*.5,sz,sz);gx.restore()}
  if(game.practice&&game.cp){gx.strokeStyle='#3dff8e';gx.lineWidth=3;gx.beginPath();gx.moveTo(X(game.cp[0]),Y(0));gx.lineTo(X(game.cp[0]),Y(10));gx.stroke()}
- if(S.showFps){$('#hudFps').textContent=Math.round(1000/Math.max(1,(performance.now()-last)))+' fps'}else $('#hudFps').textContent='';
-}
+ $('#hudFps').textContent=S.showFps?Math.round(1000/Math.max(1,performance.now()-last))+' fps':''}
+  }
 function drawObj(o,X,Y,cell,col){const t=o.t,x=X(o.x),y=Y(o.y),u=cell;
  if(t==='b'){gx.fillStyle='#2b2b4a';gx.fillRect(x,y-u,u,u);gx.strokeStyle='rgba(255,255,255,.6)';gx.lineWidth=1.5;gx.strokeRect(x+1,y-u+1,u-2,u-2)}
  else if(t==='sl'){gx.fillStyle='#2b2b4a';gx.beginPath();gx.moveTo(x,y);gx.lineTo(x+u,y);gx.lineTo(x+u,y-u);gx.closePath();gx.fill();gx.strokeStyle='#fff';gx.stroke()}
@@ -644,27 +670,27 @@ async function renameNick(){const cur=FB.profile.nick;const n=prompt('Новый
  if(n.length<3||n.length>20)return toast('Ник 3–20 символов');
  if((FB.profile.sap||0)<10)return toast('Нужно 10 сапфиров');
  try{await FB.upd('users/'+FB.uid,{nick:n,sap:FB.profile.sap-10});await FB.set('nickIndex/'+normNick(cur),null);await FB.set('nickIndex/'+normNick(n),FB.uid);FB.profile.nick=n;FB.profile.sap-=10;STATS.sap=FB.profile.sap;saveProg();toast('Ник изменён');renderAccount()}catch(e){toast('Ошибка: '+e.message)}}
-let chatUnsub=null,LOCAL_CHAT=lsGet('sd_chat_local',[]);
+let chatUnsub=null;
 function renderChat(arr){const box=$('#chatBox');box.innerHTML='';
  for(const m of arr){const d=ce('div','msg'+(m.deleted?' del':''));
   if(m.deleted)d.innerHTML='<span class="a">'+esc(m.nick)+'</span><br>сообщение удалено';
   else d.innerHTML='<span class="a">'+esc(m.nick)+'</span>'+(FB.uid&&(m.uid===FB.uid||FB.uid===OWNER_UID)?'<span class="x" data-id="'+m.id+'">✕</span>':'')+'<br>'+esc(m.text);
   box.appendChild(d)}
  box.querySelectorAll('.x').forEach(x=>x.onclick=async()=>{const id=x.dataset.id;
-  if(FB.online){await FB.upd('chat/'+id,{deleted:true,text:''})}else{const m=LOCAL_CHAT.find(z=>z.id===id);if(m){m.deleted=true;m.text='';lsSet('sd_chat_local',LOCAL_CHAT);renderChat(LOCAL_CHAT)}}});
+  if(FB.online&&String(id).indexOf('l')!==0){await FB.upd('chat/'+id,{deleted:true,text:''})}
+  else{const m=LOCAL_CHAT.find(z=>z.id===id);if(m){m.deleted=true;m.text='';saveChatLocal();renderChat(LOCAL_CHAT)}}});
  box.scrollTop=box.scrollHeight}
-function startChat(){const box=$('#chatBox');
+function startChat(){
  if(FB.online){if(chatUnsub)chatUnsub();const{D}=FB.m;const q=D.query(D.ref(FB.db,'chat'),D.limitToLast(100));
   chatUnsub=D.onValue(q,snap=>{const arr=[];snap.forEach(c=>arr.push(Object.assign({id:c.key},c.val())));arr.sort((a,b)=>(a.ts||0)-(b.ts||0));renderChat(arr)},err=>{console.warn(err);renderChat(LOCAL_CHAT)})}
  else renderChat(LOCAL_CHAT)}
-$('#chatSend').onclick=async()=>{const inp=$('#chatInput');const t=inp.value.trim();if(!t)return;
- const nick=FB.profile?FB.profile.nick:'Гость';const uid=FB.uid||'local';const aid=FB.profile?FB.profile.aid:0;
- if(FB.online&&FB.uid){try{await FB.push('chat',{uid,aid,nick,text:t.slice(0,300),ts:Date.now(),deleted:false});inp.value=''}catch(e){toast('Ошибка отправки')}}
- else{LOCAL_CHAT.push({id:'l'+Date.now(),uid,aid,nick,text:t.slice(0,300),ts:Date.now(),deleted:false});if(LOCAL_CHAT.length>100)LOCAL_CHAT.shift();lsSet('sd_chat_local',LOCAL_CHAT);inp.value='';renderChat(LOCAL_CHAT)}};
-$('#chatSend').onclick=async()=>{if(!FB.uid)return toast('Войдите, чтобы писать');const inp=$('#chatInput');const t=inp.value.trim();if(!t)return;
- try{await FB.push('chat',{uid:FB.uid,aid:FB.profile.aid,nick:FB.profile.nick,text:t.slice(0,300),ts:Date.now(),deleted:false});inp.value=''}catch(e){toast('Ошибка отправки')}};
-$('#chatInput').addEventListener('keydown',e=>{if(e.key==='Enter')$('#chatSend').click()});
-function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+let chatBusy=false;
+$('#chatSend').onclick=async()=>{if(chatBusy)return;const inp=$('#chatInput');const t=inp.value.trim();if(!t)return;
+ chatBusy=true;const nick=FB.profile?FB.profile.nick:'Гость';const uid=FB.uid||'local';const aid=FB.profile?FB.profile.aid:0;
+ try{
+  if(FB.online&&FB.uid){await FB.push('chat',{uid,aid,nick,text:t.slice(0,300),ts:Date.now(),deleted:false})}
+  else{LOCAL_CHAT.push({id:'l'+Date.now()+Math.random().toString(36).slice(2,6),uid,aid,nick,text:t.slice(0,300),ts:Date.now(),deleted:false});if(LOCAL_CHAT.length>100)LOCAL_CHAT.shift();saveChatLocal();renderChat(LOCAL_CHAT)}
+  inp.value=''}catch(e){toast('Ошибка отправки')}finally{chatBusy=false}};
 
 /* ---------- account UI ---------- */
 function refreshAccUI(){$('#mainAcc').textContent=FB.uid&&FB.profile?`${FB.profile.nick} • ID ${FB.profile.aid} • 💎${FB.profile.sap||0}`:'Гость • войдите, чтобы создавать и общаться'}
@@ -736,18 +762,21 @@ async function renderOnline(){const box=$('#onList');if(!FB.online){box.innerHTM
 function applyFilters(){const box=$('#onList');let arr=ONLINE_CACHE.slice();
  if(onFilter.diff)arr=arr.filter(l=>(l.rating&&l.rating.difficulty)===onFilter.diff);
  if(onFilter.ratedOnly)arr=arr.filter(l=>l.rating&&l.rating.difficulty);
+ const likes=l=>Object.keys(l.likes||{}).length,plays=l=>l.plays||0;
  if(onFilter.sort==='new')arr.sort((a,b)=>(b.published||b.created||0)-(a.published||a.created||0));
  else if(onFilter.sort==='old')arr.sort((a,b)=>(a.published||a.created||0)-(b.published||b.created||0));
- else if(onFilter.sort==='diffup')arr.sort((a,b)=>(DI[a.rating&&a.rating.difficulty]??99)-(DI[b.rating&&b.rating.difficulty]??99));
- else if(onFilter.sort==='diffdown')arr.sort((a,b)=>(DI[b.rating&&b.rating.difficulty]??-1)-(DI[a.rating&&a.rating.difficulty]??-1));
+ else if(onFilter.sort==='diffup')arr.sort((a,b)=>dIdx(a)-dIdx(b));
+ else if(onFilter.sort==='diffdown')arr.sort((a,b)=>dIdx(b)-dIdx(a));
+ else if(onFilter.sort==='likes')arr.sort((a,b)=>likes(b)-likes(a));
+ else if(onFilter.sort==='plays')arr.sort((a,b)=>plays(b)-plays(a));
  box.innerHTML=arr.length?'':'<div class="small">Нет уровней по фильтру.</div>';
  for(const l of arr){const rk=l.rating&&l.rating.difficulty;const dc=diffColor(rk)||'#888';
   const c=ce('div','card lv');
   c.innerHTML=`<div style="flex:1"><b>${esc(l.name)}</b> ${l.verified===false?'<span class="pill nv">not verified</span>':''}${l.copiedFrom?'<span class="pill cp">скопировано у др. и изменено</span>':''}
-   <div class="row" style="margin-top:4px"><span class="diffchip" style="background:${dc}22;color:${dc};border:1px solid ${dc}">${rk?diffLabel(rk):'NA'}</span><span class="tag">⭐ ${l.rating&&l.rating.stars!=null?l.rating.stars:'?'}</span><span class="tag">👤 ${l.authorNick||('ID '+l.aid)}</span><span class="tag">❤️ ${Object.keys(l.likes||{}).length}</span><span class="tag">▶ ${fmtDur(l.len||0)}</span></div></div>
+   <div class="row" style="margin-top:4px"><span class="diffchip" style="background:${dc}22;color:${dc};border:1px solid ${dc}">${rk?diffLabel(rk):'NA'}</span><span class="tag">⭐ ${l.rating&&l.rating.stars!=null?l.rating.stars:'?'}</span><span class="tag">👤 ${l.authorNick||('ID '+l.aid)}</span><span class="tag">❤️ ${likes(l)}</span><span class="tag">▶ ${plays(l)}</span><span class="tag">⏱ ${fmtDur(l.len||0)}</span></div></div>
    <div class="row"><button class="btn sm info">ℹ Инфо</button><button class="btn sm play">▶</button></div>`;
   c.querySelector('.info').onclick=()=>openLevelInfo(l);
-  c.querySelector('.play').onclick=()=>{const len=l.len||Math.max(20,...(l.objs||[{x:0}]).map(o=>o.x))+12;startLevel(Object.assign({key:'on_'+l.id,name:l.name,diff:rk||'normal',song:'normal',objs:l.objs,len,stars:l.rating&&l.rating.stars||0,orbs:l.rating&&l.rating.orbs||0,sap:l.rating&&l.rating.sap||0,colors:[],official:false},l.meta||{}),false,false);FB.upd('levels/'+l.id,{plays:(l.plays||0)+1}).catch(()=>{})};
+  c.querySelector('.play').onclick=()=>playOnline(l);
   box.appendChild(c)}}
 async function openLevelInfo(l){show('levelinfo');$('#liTitle').textContent=l.name;const body=$('#liBody');body.innerHTML='<div class="small">Загрузка…</div>';
  const lb=await FB.get('leaderboards/'+l.id)||{};const entries=Object.entries(lb).map(([uid,v])=>Object.assign({uid},v)).sort((a,b)=>a.time-b.time).slice(0,25);
@@ -864,8 +893,12 @@ function renderLevels(){const box=$('#lvList');box.innerHTML='';
   box.appendChild(c)}}
 
 /* ---------- boot ---------- */
-addEventListener('pointerdown',()=>{try{ac().resume();if(!game&&!menuAudio&&!S.url)playMenu()}catch(e){}},{once:false});
-initSettings();initFB();show('main');
-console.log('%cSPIKE DASH beta 2%c SPiKes software • spk • тгк nasvseh','color:#00e5ff;font-weight:bold;font-size:16px','color:#ff2d95');
+let menuTried=false;
+function playMenu(){if(menuTried||menuAudio)return;menuTried=true;
+ const a=new Audio('menu-music.mp3');a.loop=true;a.volume=S.mus/100;
+ a.play().then(()=>{menuAudio=a}).catch(()=>{menuAudio=null;if(!musicTimer)startMusic('easy')})}
+addEventListener('pointerdown',()=>{try{ac().resume();if(!game&&!S.url)playMenu()}catch(e){}});
+(async function boot(){await loadAll();initSettings();initFB();show('main');
+ console.log('%cSPIKE DASH beta 2%c SPiKes software • spk • тгк nasvseh','color:#00e5ff;font-weight:bold;font-size:16px','color:#ff2d95')})();
 </script>
 </body></html>
